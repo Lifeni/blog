@@ -2,7 +2,9 @@
 const props = Astro.props
 ---
 
-<ul {...props} class:list={['mx-0 my-1 py-0 pl-4.5']}><slot /></ul>
+<ul {...props} class:list={['mx-0 my-1 py-0 pl-4.5']}>
+  <slot />
+</ul>
 
 <style>
   @reference "tailwindcss";

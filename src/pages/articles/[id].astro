@@ -22,10 +22,12 @@ const { Content, headings } = await render(article)
   <ArticleContent
     {...article.data}
     id={headings[0].slug}
-    cover={article.data.cover && {
-      path: article.data.cover?.path,
-      description: article.data.cover?.description || '',
-    }}
+    cover={
+      article.data.cover && {
+        path: article.data.cover?.path,
+        description: article.data.cover?.description || '',
+      }
+    }
     content={Content}
     icon="ri:book-open-fill"
     headings={headings}

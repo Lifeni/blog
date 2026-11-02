@@ -43,55 +43,52 @@ const yearMoments = moments
       ]}
     >
       <span class:list={['flex', 'whitespace-nowrap']}>
-        {
-          yearMoments.length > 0 ? (
-            <Fragment>
-              {dayjs(moment.data.date).year()} 年还有 {yearMoments.length}{' '}
-              个时刻
-            </Fragment>
-          ) : (
-            <Fragment>
-              没有更多 {dayjs(moment.data.date).year()} 年的时刻
-            </Fragment>
-          )
-        }
+        {yearMoments.length > 0 ? (
+          <Fragment>
+            {dayjs(moment.data.date).year()} 年还有 {yearMoments.length} 个时刻
+          </Fragment>
+        ) : (
+          <Fragment>
+            没有更多 {dayjs(moment.data.date).year()} 年的时刻
+          </Fragment>
+        )}
       </span>
       <Icon
         aria-hidden="true"
-        name={yearMoments.length > 0
-          ? 'ri:arrow-down-double-line'
-          : 'ri:camera-4-line'}
+        name={
+          yearMoments.length > 0
+            ? 'ri:arrow-down-double-line'
+            : 'ri:camera-4-line'
+        }
         class:list={['w-4 h-4']}
       />
     </div>
 
-    {
-      yearMoments.length > 0 && (
-        <ul
-          class:list={[
-            'w-auto max-w-full',
-            'mx-auto my-0 p-0',
-            'flex items-center gap-4',
-            'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          ]}
-        >
-          {yearMoments.map(moment => (
-            <li class:list={['w-full', 'list-none']}>
-              <MomentLink
-                href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
-                cover={{
-                  path: moment.path,
-                  description: moment.name,
-                }}
-                name={moment.name}
-                code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
-                class:list={['!w-auto !h-60 sm:!h-72']}
-              />
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {yearMoments.length > 0 && (
+      <ul
+        class:list={[
+          'w-auto max-w-full',
+          'mx-auto my-0 p-0',
+          'flex items-center gap-4',
+          'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        ]}
+      >
+        {yearMoments.map(moment => (
+          <li class:list={['w-full', 'list-none']}>
+            <MomentLink
+              href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
+              cover={{
+                path: moment.path,
+                description: moment.name,
+              }}
+              name={moment.name}
+              code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
+              class:list={['!w-auto !h-60 sm:!h-72']}
+            />
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
   <PageInfo slot="[+]" text={`「 ${moment.data.name} 」`} />
 </Layout>

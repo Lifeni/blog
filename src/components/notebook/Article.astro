@@ -34,7 +34,7 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import type { Article } from 'src/content'
+import type { Article } from '@src/content'
 
 dayjs.extend(relativeTime)
 dayjs.locale('zh-cn')
@@ -111,11 +111,7 @@ const markdownReset = {
       'rounded-4xl sm:rounded-2xl',
     ]}
   >
-
-  
-
     <section
-     
       class:list={[
         'w-full',
         '-mt-1',
@@ -123,19 +119,14 @@ const markdownReset = {
         'text-sm truncate text-neutral-500 dark:text-neutral-400 leading-[1.625]',
       ]}
     >
-      {
-        layout === 'article' ? (
-          <time>{dayjs(date.created).format('YYYY 年 MM 月 DD 日')}</time>
-        ) : (
-          <span class:list={['flex items-center gap-2']}>专题
-
- <Divider orientation="vertical" class:list={['h-3.5']} />
-有 {} 篇文章
-          </span>
-        )
-      }
-
-     
+      {layout === 'article' ? (
+        <time>{dayjs(date.created).format('YYYY 年 MM 月 DD 日')}</time>
+      ) : (
+        <span class:list={['flex items-center gap-2']}>
+          专题
+          <Divider orientation="vertical" class:list={['h-3.5']} />有 {} 篇文章
+        </span>
+      )}
     </section>
     <section
       class:list={[
@@ -144,19 +135,17 @@ const markdownReset = {
         'my-1 pr-24 pb-0.5',
       ]}
     >
-      {
-        icon && (
-          <Icon
-            aria-hidden="true"
-            name={icon}
-            class:list={[
-              'absolute -right-0 -top-6 z-0',
-              'w-18 h-18',
-              'text-neutral-100 dark:text-neutral-800',
-            ]}
-          />
-        )
-      }
+      {icon && (
+        <Icon
+          aria-hidden="true"
+          name={icon}
+          class:list={[
+            'absolute -right-0 -top-6 z-0',
+            'w-18 h-18',
+            'text-neutral-100 dark:text-neutral-800',
+          ]}
+        />
+      )}
 
       <h1
         id={id}
@@ -168,19 +157,17 @@ const markdownReset = {
       >
         {name}
       </h1>
-      {
-        subtitle && (
-          <span
-            class:list={[
-              'z-1',
-              'font-medium leading-[1.5] text-xl text-neutral-500 dark:text-neutral-400',
-              'truncate',
-            ]}
-          >
-            {subtitle}
-          </span>
-        )
-      }
+      {subtitle && (
+        <span
+          class:list={[
+            'z-1',
+            'font-medium leading-[1.5] text-xl text-neutral-500 dark:text-neutral-400',
+            'truncate',
+          ]}
+        >
+          {subtitle}
+        </span>
+      )}
     </section>
 
     <section
@@ -190,9 +177,7 @@ const markdownReset = {
         'text-sm text-neutral-500 dark:text-neutral-400 leading-[1.625]',
       ]}
     >
-      <span>
-        {description}
-      </span>
+      <span>{description}</span>
     </section>
 
     {headings && <TableOfContents headings={headings} />}
@@ -215,31 +200,29 @@ const markdownReset = {
         </section>
       )
     } -->
-        <span class:list={['flex', 'mt-8']} />
-    {
-      layout === 'article' && message ? (
-        <div
-          class:list={[
-            'w-calc[100%+2rem]',
-            '-mx-4 my-1 px-4 py-3 sm:py-2.5',
-            'flex items-center justify-center gap-2',
-            'text-sm text-black',
-            'bg-yellow-300 dark:bg-yellow-400',
-            'rounded-md',
-          ]}
-        >
-          <Icon
-            aria-label="提示"
-            name="ri:error-warning-fill"
-            class:list={['w-4 h-4']}
-          />
-          <span>{message}</span>
-        </div>
-      ) : (
-        <Divider />
-        // <Fragment />
-      )
-    }
+    <span class:list={['flex', 'mt-8']} />
+    {layout === 'article' && message ? (
+      <div
+        class:list={[
+          'w-calc[100%+2rem]',
+          '-mx-4 my-1 px-4 py-3 sm:py-2.5',
+          'flex items-center justify-center gap-2',
+          'text-sm text-black',
+          'bg-yellow-300 dark:bg-yellow-400',
+          'rounded-md',
+        ]}
+      >
+        <Icon
+          aria-label="提示"
+          name="ri:error-warning-fill"
+          class:list={['w-4 h-4']}
+        />
+        <span>{message}</span>
+      </div>
+    ) : (
+      <Divider />
+      // <Fragment />
+    )}
 
     <span class:list={['flex', 'mb-8']}></span>
     <Content
@@ -264,12 +247,12 @@ const markdownReset = {
         更新于 {dayjs(date.updated).fromNow()}
       </time>
       <Spacer />
-      {tags.map(tag => <span>{tag}</span>)}
-      {
-        tags.length > 0 && (
-          <Divider orientation="vertical" class:list={['h-3.5']} />
-        )
-      }
+      {tags.map(tag => (
+        <span>{tag}</span>
+      ))}
+      {tags.length > 0 && (
+        <Divider orientation="vertical" class:list={['h-3.5']} />
+      )}
       <span>{license}</span>
     </section>
   </div>

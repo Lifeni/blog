@@ -56,44 +56,42 @@ const allArticles = [...storyArticles, ...storyArchives]
     icon="ri:chat-thread-fill"
     layout="story"
   />
-  {
-    storyArticles.length > 0 && (
-      <section
-        class:list={['w-full max-w-144', 'mx-auto', 'flex flex-col gap-4']}
+  {storyArticles.length > 0 && (
+    <section
+      class:list={['w-full max-w-144', 'mx-auto', 'flex flex-col gap-4']}
+    >
+      <div
+        class:list={[
+          'flex flex-col justify-center items-center gap-1',
+          'px-4',
+          'text-sm text-center text-neutral-500 dark:text-neutral-400',
+        ]}
       >
-        <div
-          class:list={[
-            'flex flex-col justify-center items-center gap-1',
-            'px-4',
-            'text-sm text-center text-neutral-500 dark:text-neutral-400',
-          ]}
-        >
-          <span class:list={['flex', 'whitespace-nowrap']}>
-            包含 {allArticles.length} 篇文章
-          </span>
-          <Icon
-            aria-hidden="true"
-            name="ri:arrow-down-double-line"
-            class:list={['w-4 h-4']}
-          />
-        </div>
+        <span class:list={['flex', 'whitespace-nowrap']}>
+          包含 {allArticles.length} 篇文章
+        </span>
+        <Icon
+          aria-hidden="true"
+          name="ri:arrow-down-double-line"
+          class:list={['w-4 h-4']}
+        />
+      </div>
 
-        <ul
-          class:list={[
-            'w-full',
-            'm-0 p-0',
-            'grid grid-cols-1 sm:grid-cols-1 gap-4',
-          ]}
-        >
-          {allArticles.map(article => (
-            <ArticleLink
-              article={article}
-              path={article.type === '存档' ? 'archives' : 'articles'}
-            />
-          ))}
-        </ul>
-      </section>
-    )
-  }
+      <ul
+        class:list={[
+          'w-full',
+          'm-0 p-0',
+          'grid grid-cols-1 sm:grid-cols-1 gap-4',
+        ]}
+      >
+        {allArticles.map(article => (
+          <ArticleLink
+            article={article}
+            path={article.type === '存档' ? 'archives' : 'articles'}
+          />
+        ))}
+      </ul>
+    </section>
+  )}
   {headings && <TableOfContents slot="[+]" headings={headings} />}
 </Layout>

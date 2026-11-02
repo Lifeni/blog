@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import type { Story } from 'src/content'
+import type { Story } from '@src/content'
 
 dayjs.extend(relativeTime)
 dayjs.locale('zh-cn')
@@ -58,40 +58,36 @@ const showArticles = allArticles.slice(0, 4)
     />
 
     <div class:list={['grid grid-cols-3 sm:grid-cols-2 gap-4']}>
-      {
-        showArticles.map(
-          (article, i) =>
-            article.cover && (
-              <Image
-                src={article.cover.path}
-                alt={article.cover.description}
-                title={article.cover.description}
-                loading="lazy"
-                layout="full-width"
-                class:list={[
-                  'w-full h-auto',
-                  'bg-neutral-100 dark:bg-neutral-800',
-                  'rounded-md',
-                  'aspect-17/12 sm:aspect-1/1 object-cover',
-                  'animate-fade-in',
-                  i === 3 ? 'hidden sm:block' : '',
-                ]}
-              />
-            ),
-        )
-      }
-      {
-        Array.from({ length: 4 - showArticles.length }).map((_, i) => (
-          <div
-            class:list={[
-              'bg-neutral-100 dark:bg-neutral-800',
-              'rounded-md',
-              'aspect-17/12 sm:aspect-1/1',
-              i === 0 ? 'hidden sm:block' : '',
-            ]}
-          />
-        ))
-      }
+      {showArticles.map(
+        (article, i) =>
+          article.cover && (
+            <Image
+              src={article.cover.path}
+              alt={article.cover.description}
+              title={article.cover.description}
+              loading="lazy"
+              layout="full-width"
+              class:list={[
+                'w-full h-auto',
+                'bg-neutral-100 dark:bg-neutral-800',
+                'rounded-md',
+                'aspect-17/12 sm:aspect-1/1 object-cover',
+                'animate-fade-in',
+                i === 3 ? 'hidden sm:block' : '',
+              ]}
+            />
+          ),
+      )}
+      {Array.from({ length: 4 - showArticles.length }).map((_, i) => (
+        <div
+          class:list={[
+            'bg-neutral-100 dark:bg-neutral-800',
+            'rounded-md',
+            'aspect-17/12 sm:aspect-1/1',
+            i === 0 ? 'hidden sm:block' : '',
+          ]}
+        />
+      ))}
     </div>
   </section>
   <section

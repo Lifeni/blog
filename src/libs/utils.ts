@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content'
-import type { Archive, Article } from 'src/content'
+import type { Archive, Article } from '@src/content'
 
 export const frontmatterFormat = (data: Archive): Article => ({
   name: data.title,

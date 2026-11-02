@@ -16,24 +16,21 @@ const moments = await getCollection('时刻')
       'columns-auto columns-xs',
     ]}
   >
-    {
-      moments
-        .map(moment => moment.data)
-        .sort((a, b) => dayjs(b.date).unix() - dayjs(a.date).unix())
-        .map(moment => (
-          <li class:list={['w-full', 'mb-4', 'list-none']}>
-            <MomentLink
-              href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
-              cover={{
-                path: moment.path,
-                description: moment.name,
-              }}
-              name={moment.name}
-              code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
-            />
-          </li>
-        ))
-    }
+    {moments
+      .map(moment => moment.data)
+      .sort((a, b) => dayjs(b.date).unix() - dayjs(a.date).unix())
+      .map(moment => (
+        <li class:list={['w-full', 'mb-4', 'list-none']}>
+          <MomentLink
+            href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
+            cover={{
+              path: moment.path,
+              description: moment.name,
+            }}
+            name={moment.name}
+            code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
+          />
+        </li>
+      ))}
   </ul>
-  <PageInfo slot="[+]" text="所有时刻" code={moments.length} />
 </Layout>

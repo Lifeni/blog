@@ -17,11 +17,9 @@ const Element = href ? 'a' : 'button'
 <Element
   href={href}
   target={href ? (href.startsWith('http') ? '_blank' : '_self') : ''}
-  rel={href
-    ? href.startsWith('http')
-      ? 'nofollow noopener noreferrer'
-      : ''
-    : ''}
+  rel={
+    href ? (href.startsWith('http') ? 'nofollow noopener noreferrer' : '') : ''
+  }
   title={name}
   class:list={[
     'group flex items-center justify-center gap-2.5',

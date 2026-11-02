@@ -58,36 +58,32 @@ const { name, code, href, cover, class: className } = Astro.props
       'whitespace-nowrap',
     ]}
   >
-    {
-      name && (
-        <h2
-          class:list={[
-            'm-0',
-            'font-bold text-sm',
-            'truncate',
-            'drop-shadow-lg/50',
-          ]}
-        >
-          {name}
-        </h2>
-      )
-    }
+    {name && (
+      <h2
+        class:list={[
+          'm-0',
+          'font-bold text-sm',
+          'truncate',
+          'drop-shadow-lg/50',
+        ]}
+      >
+        {name}
+      </h2>
+    )}
 
     <Spacer />
-    {
-      code && (
-        <span
-          class:list={[
-            'm-0 p-0',
-            'text-sm',
-            'break-all md:break-word',
-            'drop-shadow-lg/50',
-            'truncate',
-          ]}
-        >
-          {code}
-        </span>
-      )
-    }
+    {code && (
+      <span
+        class:list={[
+          'm-0 p-0',
+          'text-sm',
+          'break-all md:break-word',
+          'drop-shadow-lg/50',
+          'truncate',
+        ]}
+      >
+        {code}
+      </span>
+    )}
   </div>
 </a>

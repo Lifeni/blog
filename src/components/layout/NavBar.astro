@@ -24,30 +24,28 @@ const slots = ['<--', '>-<', '-->'] as const
     position === '<--'
       ? 'px-6 py-4 sm:px-3 sm:py-6'
       : 'm-3 p-3 sm:m-0 sm:px-3 sm:py-6',
-    'flex flex-row sm:flex-col items-center justify-between gap-1',
+    'flex flex-row sm:flex-col items-center justify-end gap-1',
     position === '-->'
       ? 'rounded-full bg-white dark:bg-neutral-800 shadow-2xl/20 sm:rounded-none sm:bg-transparent sm:dark:bg-transparent sm:shadow-none'
       : '',
   ]}
 >
-  {
-    slots.map(slot => (
-      <section
-        class:list={[
-          'flex flex-row sm:flex-col items-center justify-center gap-1',
-        ]}
-      >
-        <slot name={slot}>
-          {items?.[slot]?.map(item => (
-            <NavBarLink
-              name={item.name}
-              href={item.href}
-              icon={item.icon}
-              isActive={item.isActive}
-            />
-          ))}
-        </slot>
-      </section>
-    ))
-  }
+  {slots.map(slot => (
+    <section
+      class:list={[
+        'flex flex-row sm:flex-col items-center justify-center gap-1',
+      ]}
+    >
+      <slot name={slot}>
+        {items?.[slot]?.map(item => (
+          <NavBarLink
+            name={item.name}
+            href={item.href}
+            icon={item.icon}
+            isActive={item.isActive}
+          />
+        ))}
+      </slot>
+    </section>
+  ))}
 </nav>

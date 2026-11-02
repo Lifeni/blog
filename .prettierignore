@@ -1,0 +1,8 @@
+dist
+node_modules
+.astro
+.vercel
+src/content
+AGENTS.md
+.opencode
+bun.lock

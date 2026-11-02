@@ -29,13 +29,11 @@ const allArticles = [...pinnedArticles, ...unpinnedArticles]
       'list-none',
     ]}
   >
-    {
-      allArticles.map(article => (
-        <li class:list={['w-full', 'list-none']}>
-          <ArticleLink article={article} />
-        </li>
-      ))
-    }
+    {allArticles.map(article => (
+      <li class:list={['w-full', 'list-none']}>
+        <ArticleLink article={article} />
+      </li>
+    ))}
   </ul>
   <PageInfo slot="[+]" text="近期文章" code={allArticles.length} />
 </Layout>

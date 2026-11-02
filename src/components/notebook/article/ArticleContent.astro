@@ -32,7 +32,7 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import type { Article } from 'src/content'
+import type { Article } from '@src/content'
 
 dayjs.extend(relativeTime)
 dayjs.locale('zh-cn')
@@ -109,19 +109,17 @@ const markdownReset = {
       'pr-20 pb-1.5',
     ]}
   >
-    {
-      icon && (
-        <Icon
-          aria-hidden="true"
-          name={icon}
-          class:list={[
-            'absolute -right-0 -top-2 z-0',
-            'w-18 h-18',
-            'text-neutral-100 dark:text-neutral-800',
-          ]}
-        />
-      )
-    }
+    {icon && (
+      <Icon
+        aria-hidden="true"
+        name={icon}
+        class:list={[
+          'absolute -right-0 -top-2 z-0',
+          'w-18 h-18',
+          'text-neutral-100 dark:text-neutral-800',
+        ]}
+      />
+    )}
 
     <h1
       id={id}
@@ -133,19 +131,17 @@ const markdownReset = {
     >
       {name}
     </h1>
-    {
-      subtitle && (
-        <span
-          class:list={[
-            'z-1',
-            'font-medium leading-[1.5] text-xl text-neutral-500 dark:text-neutral-400',
-            'truncate',
-          ]}
-        >
-          {subtitle}
-        </span>
-      )
-    }
+    {subtitle && (
+      <span
+        class:list={[
+          'z-1',
+          'font-medium leading-[1.5] text-xl text-neutral-500 dark:text-neutral-400',
+          'truncate',
+        ]}
+      >
+        {subtitle}
+      </span>
+    )}
   </section>
   <section
     class:list={[
@@ -159,29 +155,27 @@ const markdownReset = {
   </section>
 
   <span class:list={['flex', 'mt-8']}></span>
-  {
-    layout === 'article' && message ? (
-      <div
-        class:list={[
-          'w-[calc(100%+(--spacing(8)))]',
-          '-mx-4 -my-2 px-4 py-3 sm:py-2.5',
-          'flex items-center justify-center gap-2',
-          'text-sm text-black',
-          'bg-yellow-300 dark:bg-yellow-400',
-          'rounded-full sm:rounded-md',
-        ]}
-      >
-        <Icon
-          aria-label="提示"
-          name="ri:error-warning-fill"
-          class:list={['w-4 h-4']}
-        />
-        <span>{message}</span>
-      </div>
-    ) : (
-      <Divider />
-    )
-  }
+  {layout === 'article' && message ? (
+    <div
+      class:list={[
+        'w-[calc(100%+(--spacing(8)))]',
+        '-mx-4 -my-2 px-4 py-3 sm:py-2.5',
+        'flex items-center justify-center gap-2',
+        'text-sm text-black',
+        'bg-yellow-300 dark:bg-yellow-400',
+        'rounded-full sm:rounded-md',
+      ]}
+    >
+      <Icon
+        aria-label="提示"
+        name="ri:error-warning-fill"
+        class:list={['w-4 h-4']}
+      />
+      <span>{message}</span>
+    </div>
+  ) : (
+    <Divider />
+  )}
 
   <span class:list={['flex', 'mb-8']}></span>
   <Content
@@ -204,12 +198,12 @@ const markdownReset = {
       更新于 {dayjs(date.updated).fromNow()}
     </time>
     <Spacer />
-    {tags.map(tag => <span>{tag}</span>)}
-    {
-      tags.length > 0 && (
-        <Divider orientation="vertical" class:list={['h-3.5']} />
-      )
-    }
+    {tags.map(tag => (
+      <span>{tag}</span>
+    ))}
+    {tags.length > 0 && (
+      <Divider orientation="vertical" class:list={['h-3.5']} />
+    )}
     <span>{license}</span>
   </section>
 </article>

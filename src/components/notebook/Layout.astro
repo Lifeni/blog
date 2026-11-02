@@ -35,8 +35,9 @@ const { name, description, class: className } = Astro.props
 
 <Root
   name={name ? `${name} - 记录干杯` : '记录干杯'}
-  description={description ||
-    '欢迎来到「记录干杯」，在这里记录下一些回忆，做点有趣的事。'}
+  description={
+    description || '欢迎来到「记录干杯」，在这里记录下一些回忆，做点有趣的事。'
+  }
   color="#feec44"
   favicon="/favicon.svg"
 >
@@ -59,11 +60,9 @@ const { name, description, class: className } = Astro.props
         class:list={['h-full', 'flex flex-col gap-4', 'px-4 pt-4']}
       >
         <SearchBar />
-        {
-          apps.map(link => (
-            <SideBarLinkList name={link.name} items={link.items} />
-          ))
-        }
+        {apps.map(link => (
+          <SideBarLinkList name={link.name} items={link.items} />
+        ))}
         <Spacer />
         <div class:list={['pb-4']}>
           <WeChatQRCode />

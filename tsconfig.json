@@ -3,8 +3,6 @@
   "include": [".astro/types.d.ts", "**/*", "src/pages/.ts"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
     "paths": {
       "@assets/*": ["./src/assets/*"],
       "@components/*": ["./src/components/*"],
