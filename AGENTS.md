@@ -78,7 +78,7 @@ export const groupArticlesByYear = (
 | 组件文件 | PascalCase | `ArticleLink.astro` |
 | 工具 / 数据文件 | camelCase | `utils.ts`, `configs.ts` |
 | 目录 | 全小写 | `src/components/ui/markdown/heading/` |
-| Content Collection key | 中文名称 | `文章`, `专题`, `存档`, `时刻` |
+| Content Collection key | 中文名称 | `文章`, `存档`, `专题`, `时刻` |
 | 路径别名 | `@` + 目录名 | `@components/*`, `@libs/*` |
 
 ### 路径别名（tsconfig.json 已配置）
