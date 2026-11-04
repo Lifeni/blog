@@ -1,6 +1,5 @@
 ---
 import Card from '@components/ui/Card.astro'
-import Divider from '@components/ui/Divider.astro'
 import Spacer from '@components/ui/Spacer.astro'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
@@ -9,7 +8,7 @@ import type { Article } from '@src/content'
 
 interface Props {
   article: Article
-  path?: 'articles' | 'archives'
+  path?: string
 }
 
 const { article, path = 'articles' } = Astro.props
@@ -79,16 +78,10 @@ const { article, path = 'articles' } = Astro.props
       ]}
     >
       <time>{dayjs(article.date.created).format('YYYY 年 MM 月 DD 日')}</time>
-      {article.tags.length > 0 && (
-        <Divider orientation="vertical" class:list={['h-3.5']} />
-      )}
-      {article.tags.map(tag => (
-        <span>{tag}</span>
-      ))}
       <Spacer />
       <Icon
-        aria-label={article.pinned ? '已置顶' : '查看详情'}
-        name={article.pinned ? 'ri:pushpin-2-line' : 'ri:arrow-right-line'}
+        aria-label="查看详情"
+        name="ri:arrow-right-line"
         class:list={['w-4 h-4', 'group-hover:rotate-45 transition-transform']}
       />
     </section>

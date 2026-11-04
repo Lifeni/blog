@@ -36,7 +36,6 @@ const ignoreElementNames = [
 export default defineConfig({
   server: { port: 8000, host: true },
   site: 'https://lifeni.life',
-  image: { domains: ['file.lifeni.life'] },
   integrations: [mdx({ optimize: { ignoreElementNames } }), sitemap(), icon()],
   vite: { plugins: [tailwindcss()] },
   markdown: {

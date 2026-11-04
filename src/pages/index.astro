@@ -7,16 +7,11 @@ import dayjs from 'dayjs'
 
 const articles = await getCollection('文章')
 
-const filteredArticles = articles
+const allArticles = articles
   .map(article => article.data)
-  .filter(
-    article => article.featured && (import.meta.env.DEV || !article.draft),
-  )
+  .filter(article => import.meta.env.DEV || !article.draft)
   .sort((a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix())
-
-const pinnedArticles = filteredArticles.filter(article => article.pinned)
-const unpinnedArticles = filteredArticles.filter(article => !article.pinned)
-const allArticles = [...pinnedArticles, ...unpinnedArticles]
+  .slice(0, 5)
 ---
 
 <Layout>

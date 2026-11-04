@@ -3,7 +3,6 @@ import ArticleContent from '@components/notebook/article/ArticleContent.astro'
 import ArticleLink from '@components/notebook/article/ArticleLink.astro'
 import TableOfContents from '@components/notebook/article/TableOfContents.astro'
 import Layout from '@components/notebook/Layout.astro'
-import { frontmatterFormat } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
 import { getCollection, render } from 'astro:content'
 import dayjs from 'dayjs'
@@ -26,11 +25,11 @@ const archives = await getCollection('存档')
 
 const storyArticles = articles
   .filter(article => story.data.articles?.includes(article.data.id))
-  .map(article => ({ ...article.data, type: '文章' }))
+  .map(article => ({ ...article.data, path: 'articles' }))
 
 const storyArchives = archives
-  .filter(archive => story.data.articles?.includes(archive.data.name))
-  .map(archive => ({ ...frontmatterFormat(archive.data), type: '存档' }))
+  .filter(archive => story.data.articles?.includes(archive.data.id))
+  .map(archive => ({ ...archive.data, path: 'archives' }))
 
 const allArticles = [...storyArticles, ...storyArchives]
   .filter(article => import.meta.env.DEV || !article.draft)
@@ -48,15 +47,17 @@ const allArticles = [...storyArticles, ...storyArchives]
           ? allArticles[0].date.created
           : story.data.date.updated,
     }}
-    cover={{
-      path: story.data.cover?.path,
-      description: story.data.cover?.description || '',
-    }}
+    cover={
+      story.data.cover && {
+        path: story.data.cover?.path,
+        description: story.data.cover?.description || '',
+      }
+    }
     content={Content}
     icon="ri:chat-thread-fill"
     layout="story"
   />
-  {storyArticles.length > 0 && (
+  {allArticles.length > 0 && (
     <section
       class:list={['w-full max-w-144', 'mx-auto', 'flex flex-col gap-4']}
     >
@@ -85,10 +86,7 @@ const allArticles = [...storyArticles, ...storyArchives]
         ]}
       >
         {allArticles.map(article => (
-          <ArticleLink
-            article={article}
-            path={article.type === '存档' ? 'archives' : 'articles'}
-          />
+          <ArticleLink article={article} path={article.path} />
         ))}
       </ul>
     </section>

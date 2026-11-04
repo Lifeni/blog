@@ -2,8 +2,6 @@
 import ArticleContent from '@components/notebook/article/ArticleContent.astro'
 import TableOfContents from '@components/notebook/article/TableOfContents.astro'
 import Layout from '@components/notebook/Layout.astro'
-import Img from '@components/ui/markdown/media/Img.astro'
-import { frontmatterFormat } from '@libs/utils'
 import { getCollection, render } from 'astro:content'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
@@ -14,25 +12,32 @@ dayjs.locale('zh-cn')
 
 export async function getStaticPaths() {
   const archives = await getCollection('存档')
-  return archives.map(archive => ({
-    params: { id: archive.data.name },
-    props: { archive },
-  }))
+  return archives
+    .filter(archive => import.meta.env.DEV || !archive.data.draft)
+    .map(archive => ({
+      params: { id: archive.data.id },
+      props: { archive },
+    }))
 }
 
 const { archive } = Astro.props
 const { Content, headings } = await render(archive)
 ---
 
-<Layout name={archive.data.title} description={archive.data.description}>
+<Layout name={archive.data.name} description={archive.data.description}>
   <ArticleContent
-    {...frontmatterFormat(archive.data)}
+    {...archive.data}
     id={headings[0].slug}
+    cover={
+      archive.data.cover && {
+        path: archive.data.cover?.path,
+        description: archive.data.cover?.description || '',
+      }
+    }
     content={Content}
-    message={`本文编写于 ${dayjs(archive.data.date).fromNow()}，内容可能过时`}
+    message={`本文编写于 ${dayjs(archive.data.date.created).fromNow()}，内容可能过时`}
     icon="ri:folder-open-fill"
     headings={headings}
-    components={{ img: Img }}
   />
   {headings && <TableOfContents slot="[+]" headings={headings} />}
 </Layout>

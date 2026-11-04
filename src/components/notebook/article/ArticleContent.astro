@@ -53,7 +53,6 @@ const {
   id,
   date,
   cover,
-  tags,
   license,
   content,
   icon,
@@ -198,12 +197,6 @@ const markdownReset = {
       更新于 {dayjs(date.updated).fromNow()}
     </time>
     <Spacer />
-    {tags.map(tag => (
-      <span>{tag}</span>
-    ))}
-    {tags.length > 0 && (
-      <Divider orientation="vertical" class:list={['h-3.5']} />
-    )}
     <span>{license}</span>
   </section>
 </article>

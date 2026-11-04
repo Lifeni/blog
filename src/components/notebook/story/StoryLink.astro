@@ -1,6 +1,5 @@
 ---
 import Card from '@components/ui/Card.astro'
-import { frontmatterFormat } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
@@ -21,15 +20,9 @@ const { story } = Astro.props
 const articles = await getCollection('文章')
 const archives = await getCollection('存档')
 
-const storyArticles = articles
+const allArticles = [...articles, ...archives]
   .filter(article => story.articles?.includes(article.data.id))
   .map(article => article.data)
-
-const storyArchives = archives
-  .filter(archive => story.articles?.includes(archive.data.name))
-  .map(archive => frontmatterFormat(archive.data))
-
-const allArticles = [...storyArticles, ...storyArchives]
   .filter(article => import.meta.env.DEV || !article.draft)
   .sort((a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix())
   .filter(article => article.cover)
@@ -41,21 +34,29 @@ const showArticles = allArticles.slice(0, 4)
   href={`/stories/${story.id}`}
   class:list={['group flex flex-col gap-4', 'p-4']}
 >
-  <section class:list={['w-full', 'grid grid-cols-1 sm:grid-cols-2 gap-4']}>
-    <Image
-      src={story.cover.path}
-      alt={story.cover.description}
-      title={story.cover.description}
-      loading="lazy"
-      layout="full-width"
-      class:list={[
-        'w-full h-auto',
-        'bg-neutral-200 dark:bg-neutral-900',
-        'rounded-md',
-        'aspect-17/12 sm:aspect-1/1 object-cover',
-        'animate-fade-in',
-      ]}
-    />
+  <section
+    class:list={[
+      'w-full',
+      'grid gap-4',
+      story.cover ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
+    ]}
+  >
+    {story.cover && (
+      <Image
+        src={story.cover.path}
+        alt={story.cover.description}
+        title={story.cover.description}
+        loading="lazy"
+        layout="full-width"
+        class:list={[
+          'w-full h-auto',
+          'bg-neutral-200 dark:bg-neutral-900',
+          'rounded-md',
+          'aspect-17/12 sm:aspect-1/1 object-cover',
+          'animate-fade-in',
+        ]}
+      />
+    )}
 
     <div class:list={['grid grid-cols-3 sm:grid-cols-2 gap-4']}>
       {showArticles.map(

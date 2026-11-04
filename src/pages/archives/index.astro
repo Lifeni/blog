@@ -3,7 +3,7 @@ import Layout from '@components/notebook/Layout.astro'
 import PageInfo from '@components/notebook/article/PageInfo.astro'
 import Divider from '@components/ui/Divider.astro'
 import Spacer from '@components/ui/Spacer.astro'
-import { frontmatterFormat, groupArticlesByYear } from '@libs/utils'
+import { groupArticlesByYear } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
 import { getCollection } from 'astro:content'
 import dayjs from 'dayjs'
@@ -11,10 +11,11 @@ import dayjs from 'dayjs'
 const articles = await getCollection('文章')
 const archives = await getCollection('存档')
 
-const formattedArchives = archives.map(({ data }) => frontmatterFormat(data))
+const archiveIds = new Set(archives.map(({ data }) => data.id))
+
 const allArticles = [
   ...articles.map(item => item.data),
-  ...formattedArchives,
+  ...archives.map(item => item.data),
 ].filter(article => import.meta.env.DEV || !article.draft)
 
 const groupedArticles = groupArticlesByYear(allArticles)
@@ -38,7 +39,7 @@ const groupedArticles = groupArticlesByYear(allArticles)
           <>
             <li class:list={['w-full', 'list-none']}>
               <a
-                href={`/${article.archived ? 'archives' : 'articles'}/${article.id}`}
+                href={`/${archiveIds.has(article.id) ? 'archives' : 'articles'}/${article.id}`}
                 class:list={[
                   'group',
                   'w-full',
@@ -99,7 +100,7 @@ const groupedArticles = groupArticlesByYear(allArticles)
                   />
                 )}
 
-                {article.archived && (
+                {archiveIds.has(article.id) && (
                   <Icon
                     aria-label="已存档"
                     name="ri:archive-2-fill"
