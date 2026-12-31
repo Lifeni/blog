@@ -124,4 +124,8 @@
   [data-markdown] :where(summary) {
     @apply w-fit font-bold cursor-pointer;
   }
+
+  [data-markdown] > :nth-child(1 of :not(template)) {
+    @apply mt-0;
+  }
 }
