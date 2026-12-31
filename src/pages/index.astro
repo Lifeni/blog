@@ -1,20 +1,13 @@
 ---
-import ArticleLink from '@components/notebook/article/ArticleLink.astro'
-import PageInfo from '@components/notebook/article/PageInfo.astro'
+import ArticleCard from '@components/notebook/article/ArticleCard.astro'
 import Layout from '@components/notebook/Layout.astro'
-import { getCollection } from 'astro:content'
-import dayjs from 'dayjs'
+import { getHomeArticles } from '@libs/content'
 
-const articles = await getCollection('文章')
-
-const allArticles = articles
-  .map(article => article.data)
-  .filter(article => import.meta.env.DEV || !article.draft)
-  .sort((a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix())
-  .slice(0, 5)
+const allArticles = await getHomeArticles()
 ---
 
 <Layout>
+  <h1 class="sr-only">文章</h1>
   <ul
     class:list={[
       'z-1',
@@ -26,9 +19,8 @@ const allArticles = articles
   >
     {allArticles.map(article => (
       <li class:list={['w-full', 'list-none']}>
-        <ArticleLink article={article} />
+        <ArticleCard article={article} />
       </li>
     ))}
   </ul>
-  <PageInfo slot="[+]" text="近期文章" code={allArticles.length} />
 </Layout>

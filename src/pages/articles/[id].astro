@@ -1,36 +1,26 @@
 ---
 import ArticleContent from '@components/notebook/article/ArticleContent.astro'
-import TableOfContents from '@components/notebook/article/TableOfContents.astro'
 import Layout from '@components/notebook/Layout.astro'
-import { getCollection, render } from 'astro:content'
+import { getArticleEntries } from '@libs/content'
+import { render } from 'astro:content'
 
-export async function getStaticPaths() {
-  const articles = await getCollection('文章')
-  return articles
-    .filter(article => import.meta.env.DEV || !article.data.draft)
-    .map(article => ({
-      params: { id: article.data.id },
-      props: { article },
-    }))
-}
+export const getStaticPaths = async () =>
+  (await getArticleEntries()).map(article => ({
+    params: { id: article.data.id },
+    props: { article },
+  }))
 
 const { article } = Astro.props
-const { Content, headings } = await render(article)
+const { Content } = await render(article)
+const coverImage = article.data.cover
+  ? new URL(article.data.cover.path.src, Astro.site).href
+  : undefined
 ---
 
-<Layout name={article.data.name} description={article.data.description}>
-  <ArticleContent
-    {...article.data}
-    id={headings[0].slug}
-    cover={
-      article.data.cover && {
-        path: article.data.cover?.path,
-        description: article.data.cover?.description || '',
-      }
-    }
-    content={Content}
-    icon="ri:book-open-fill"
-    headings={headings}
-  />
-  {headings && <TableOfContents slot="[+]" headings={headings} />}
+<Layout
+  name={article.data.name}
+  description={article.data.description}
+  image={coverImage}
+>
+  <ArticleContent {...article.data} content={Content} body={article.body} />
 </Layout>

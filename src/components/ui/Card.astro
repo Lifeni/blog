@@ -1,27 +1,30 @@
 ---
+import { linkProps } from '@libs/utils'
+
 interface Props {
   href?: string
+  label?: string
   class?: string
 }
-const { href, class: className } = Astro.props
+
+const { href, label, class: className } = Astro.props
 
 const Element = href ? 'a' : 'div'
+const attributes = href ? { href, ...linkProps(href) } : {}
 ---
 
 <Element
-  href={href}
-  target={href ? (href.startsWith('http') ? '_blank' : '_self') : ''}
-  rel={
-    href ? (href.startsWith('http') ? 'nofollow noopener noreferrer' : '') : ''
-  }
+  {...attributes}
+  aria-label={label}
   class:list={[
-    'z-1',
+    'group relative z-1',
     'w-full',
+    'flex flex-col gap-4',
     'text-neutral-950 dark:text-neutral-100',
     'bg-white dark:bg-neutral-850',
-    'focus-visible:outline-yellow-500 dark:focus-visible:outline-yellow-400 focus-visible:outline-4 focus-visible:outline-offset-1',
+    'focus-ring',
     'no-underline',
-    href ? 'hover:shadow-2xl/10' : '',
+    href && 'overflow-hidden hover:z-10 hover:shadow-2xl/10',
     'rounded-2xl',
     'transition-all',
     className,

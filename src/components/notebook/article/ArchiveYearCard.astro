@@ -1,0 +1,107 @@
+---
+import Card from '@components/ui/Card.astro'
+import Divider from '@components/ui/Divider.astro'
+import Spacer from '@components/ui/Spacer.astro'
+import dayjs from '@libs/dayjs'
+import { getArticleHref } from '@libs/utils'
+import { Icon } from 'astro-icon/components'
+import type { Article } from '@src/content'
+
+interface Props {
+  year: number
+  articles: Article[]
+}
+
+const { year, articles } = Astro.props
+
+const statusIconClass = [
+  'hidden sm:block',
+  'w-4.5 h-4.5 min-w-4.5',
+  'mx-1',
+  'text-neutral-300 dark:text-neutral-500',
+  'group-hover:text-neutral-500 dark:group-hover:text-neutral-300',
+  'transition-all',
+]
+---
+
+<Card class:list={['px-0 py-4']}>
+  <h2 class:list={['m-0 px-5', 'font-mono text-xl']}>{year}</h2>
+  <ul class:list={['w-full', 'm-0 p-0', 'flex flex-col']}>
+    {articles.map((article, index) => (
+      <>
+        <li class:list={['w-full', 'list-none']}>
+          <a
+            href={getArticleHref(article)}
+            class:list={[
+              'group',
+              'w-full',
+              'px-5 py-2',
+              'flex items-center gap-4',
+              'text-neutral-950 dark:text-neutral-100',
+              'bg-transparent hover:bg-neutral-100 dark:hover:bg-neutral-800',
+              'focus-ring',
+              'no-underline',
+              'overflow-hidden',
+              'transition-all',
+            ]}
+          >
+            <time
+              datetime={dayjs(article.date.created).format('YYYY-MM-DD')}
+              class:list={['text-neutral-500 dark:text-neutral-400 font-mono']}
+            >
+              {dayjs(article.date.created).format('MM/DD')}
+            </time>
+
+            <h3
+              class:list={[
+                'min-w-0',
+                'm-0',
+                'font-medium text-base',
+                'truncate',
+              ]}
+            >
+              {article.name}
+            </h3>
+
+            {article.subtitle && (
+              <span
+                class:list={[
+                  'font-normal leading-relaxed',
+                  'text-neutral-500 dark:text-neutral-400',
+                  'truncate',
+                ]}
+              >
+                {article.subtitle}
+              </span>
+            )}
+
+            <Spacer />
+
+            {article.draft && (
+              <Icon
+                role="img"
+                aria-label="未完成"
+                name="ri:quill-pen-fill"
+                class:list={statusIconClass}
+              />
+            )}
+
+            {article.archived && (
+              <Icon
+                role="img"
+                aria-label="已存档"
+                name="ri:inbox-2-fill"
+                class:list={statusIconClass}
+              />
+            )}
+          </a>
+        </li>
+        {(index + 1) % 5 === 0 && index !== articles.length - 1 && (
+          <li class:list={['w-full', 'my-4 px-5', 'flex', 'list-none']}>
+            <Divider />
+          </li>
+        )}
+      </>
+    ))}
+  </ul>
+</Card>

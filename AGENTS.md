@@ -17,7 +17,7 @@
 ## 技术栈约定
 
 - 使用 Astro 组件（`.astro`）为主，React（`.tsx`）仅在必要时使用
-- 使用 `dayjs` 处理所有日期，格式化为中文 `YYYY 年 MM 月 DD 日`
+- 使用 `dayjs` 处理所有日期，统一从 `@libs/dayjs` 导入（已配置中文 locale 与 relativeTime 插件），格式化为中文 `YYYY 年 MM 月 DD 日`
 - 图标统一使用 `astro-icon` + Remix Icon（`ri:` 前缀）
 - 图片使用 `astro:assets` 的 `Image` 组件
 - 样式覆盖使用 Tailwind v4 的 `@reference "tailwindcss"` + `@apply`
@@ -75,10 +75,10 @@ export const groupArticlesByYear = (
 | 变量 / 函数 | camelCase | `groupArticlesByYear` |
 | 类型 / 接口 | PascalCase | `Article`, `Props` |
 | 常量 | camelCase（禁止全大写） | `pages`, `redirects` |
-| 组件文件 | PascalCase | `ArticleLink.astro` |
+| 组件文件 | PascalCase | `ArticleCard.astro` |
 | 工具 / 数据文件 | camelCase | `utils.ts`, `configs.ts` |
-| 目录 | 全小写 | `src/components/ui/markdown/heading/` |
-| Content Collection key | 中文名称 | `文章`, `存档`, `专题`, `时刻` |
+| 目录 | 全小写 | `src/components/layout/nav/` |
+| Content Collection key | 中文名称 | `文章`, `专题`, `时刻` |
 | 路径别名 | `@` + 目录名 | `@components/*`, `@libs/*` |
 
 ### 路径别名（tsconfig.json 已配置）
@@ -101,9 +101,9 @@ export const groupArticlesByYear = (
 ```
 1. 本地模块（@components / @libs 别名）— 按字母顺序
 2. Astro 内建模块（astro:content / astro:assets / astro:transitions）
-3. 第三方库（dayjs, medium-zoom 等）
+3. 第三方库（dayjs 经 `@libs/dayjs` 包装、medium-zoom 等）
 4. 类型导入（用 import type 标注）
-5. 副作用导入（如 CSS、dayjs locale / plugin）
+5. 副作用导入（如 CSS）
 ```
 
 ### 示例
@@ -111,12 +111,10 @@ export const groupArticlesByYear = (
 ```ts
 import Divider from '@components/ui/Divider.astro'
 import Spacer from '@components/ui/Spacer.astro'
+import dayjs from '@libs/dayjs'
 import { getCollection, render } from 'astro:content'
 import type { MarkdownHeading } from 'astro'
 import { Icon } from 'astro-icon/components'
-import dayjs from 'dayjs'
-import 'dayjs/locale/zh-cn'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import type { Article } from 'src/content'
 ```
 
@@ -150,6 +148,7 @@ const { name, class: className } = Astro.props
 - 使用 `interface Props`（禁止 `type Props`）
 - `class` 作为可选样式穿透属性，解构时**必须**重命名为 `className`
 - 可选属性用 `?` 标记，并设置默认值
+- 组件 Props 尽量使用**单个单词**（如 `active`、`current`、`popover`、`variant`），避免 `isXxx`、`xxxId` 等复合命名
 
 ```astro
 ---
@@ -179,25 +178,18 @@ const { orientation = 'horizontal', class: className } = Astro.props
 
 ### 4. Slot 命名约定
 
-使用**符号化 slot 名称**表达位置语义（这是本项目的独特惯例）：
+使用**语义化 slot 名称**表达用途，默认 slot 作为内容主体：
 
 | Slot 名称 | 含义 |
 |---|---|
-| `<--` | 左侧区域 |
-| `>-<` | 中间区域 |
-| `-->` | 右侧区域 |
-| `@` | 图标 / 标记位置 |
-| `<#>` | 内容主体 |
-| `[+]` | 扩展 / 附加区域 |
+| `default` | 内容主体 |
 
 示例：
 
 ```astro
-<NavBar position="<--" items={{ '>-<': pages.map(...) }}>
-  <SideBar slot="<--">...</SideBar>
-</NavBar>
-
-<PageInfo slot="[+]" text="近期文章" code={allArticles.length} />
+<NavDrawer id="site-navigation" label="站点导航">
+  <!-- 抽屉内容 -->
+</NavDrawer>
 ```
 
 ### 5. 条件渲染
@@ -251,15 +243,17 @@ export const getReadingStats = (
 ### 1. 样式策略
 
 - **优先使用 Tailwind utility class**，通过 `class:list` 数组传递
-- **禁止**在组件中手写普通 CSS 类（除非是 `@reference` + `@apply` 的全局覆盖）
+- **禁止**在组件中手写普通 CSS 类（除非是 `@reference` + `@apply` 的全局覆盖，或 Tailwind 无法表达的组件内规则，如 Popover 状态、伪元素、动态渐变）
+- 组件内规则放进组件 `<style>`，通过 `@reference "tailwindcss"` + `@apply` 复用 utility；需要传入 prop 时，只在单个容器上用 `style` 属性设置 CSS 自定义属性（如 `style={`--accent: ${color}`}`），禁止用 `style` 属性拼接整段样式
 - 自定义设计变量在 `src/components/layout/Root.astro` 的 `@theme` 中定义
+- Markdown 正文排版统一由 `src/libs/markdown.css` 承担（`[data-markdown] :where(...)` + `@apply`，落在 `components` 层），需要引入时用 `import '@libs/markdown.css'`，正文容器加 `data-markdown`；MDX 组件映射只保留特例（`h1` 换 `'template'` 隐藏、`a` 换 `Link`、`img` 换 `Image`、`table` 换 `Table`，wrapper 承担滚动与焦点）；`Image` 默认正文样式（`variant="content"`，medium-zoom），卡片封面传 `variant="cover"`
 
 ### 2. Tailwind 类习惯
 
 - 使用 Tailwind v4 的任意数值单位：`px-5.5`, `w-18`, `h-4.5`, `max-w-144`
 - 使用任意值语法处理复杂计算：`w-[calc(100%+(--spacing(8)))]`
 - 暗色模式统一使用 `dark:` 前缀
-- 焦点样式统一：`focus-visible:outline-yellow-500 dark:focus-visible:outline-yellow-400 focus-visible:outline-4 focus-visible:outline-offset-1`
+- 焦点样式统一使用 `Root.astro` 定义的 utility：`focus-ring`（:focus-visible）、`focus-within-ring`（:focus-within）、`peer-focus-ring`（`.peer:focus-visible ~` 兄弟元素），颜色固定 `yellow-500 / yellow-400`，禁止在组件里手写 outline 颜色
 - 过渡动画统一：`transition-all` 或 `transition-colors` / `transition-shadow` / `transition-transform`
 
 ### 3. 常用样式模式
@@ -291,12 +285,17 @@ class:list={[
 
 | 用途 | 颜色 |
 |---|---|
-| 主站 | `#feec44`（黄色） |
-| 代码可行（dev） | `#f75248`（红色） |
-| 时间之外（lab） | `#f75248`（红色） |
-| 越过长城（server） | `#40d583`（绿色） |
+| 主站 | `#F8D800` / `#FDEB71`（黄色，深色端 / 浅色端） |
+| 代码可行（dev） | `#03A9F4` / `#80D7FF`（蓝色） |
+| 时间之外（lab） | `#F44336` / `#FF8282`（红色） |
+| 越过长城（server） | `#28C76F` / `#81FBB8`（绿色） |
 | 背景 | `neutral-100`（亮） / `neutral-900`（暗） |
 | 卡片 | `white`（亮） / `neutral-850`（暗） |
+
+站点强调色以各站 favicon 渐变（浅 → 深）为准，页面把颜色传给
+`Root` 等组件作为站点主题信息；`NoticePage` 底部施工条统一使用
+默认黄 `#F8D800`，不随站点色变化；焦点环全站固定使用
+`yellow-500 / yellow-400`。
 
 ---
 
@@ -322,11 +321,9 @@ moments
 src/
 ├── assets/          # 静态资源（图片等）
 ├── components/
-│   ├── app/         # 应用级组件（lab / dev / server）
-│   ├── layout/      # 布局组件（Root / NavBar / SideBar / Footer）
-│   ├── notebook/    # 业务组件（article / story / moment / widget）
-│   └── ui/          # 基础 UI 组件（Card / Divider / Spacer / Placeholder）
-│       └── markdown/ # MDX 渲染覆盖组件（按 HTML 元素拆分）
+│   ├── layout/      # 布局组件（Root / Footer / NoticePage）/ nav（NavBar / NavDrawer / NavLinkGroup）
+│   ├── notebook/    # 博客业务组件（Layout / article / story / moment / widget）
+│   └── ui/          # 基础 UI 组件（Card / Divider / Image / Link / Spacer / Table）
 ├── content/         # MDX 内容（按年份 / 分类组织）
 ├── libs/            # 工具函数与配置数据
 └── pages/           # 页面路由（.astro + .ts 混合）
@@ -335,8 +332,8 @@ src/
 新增组件时**必须**按职责放入对应目录：
 
 - 通用 / 无业务含义 → `ui/`
-- 页面骨架 / 导航 → `layout/`
-- 文章、时刻、专题相关 → `notebook/`
+- 页面骨架 / 导航 → `layout/`（导航相关放 `layout/nav/`）
+- 文章、时刻、专题相关 → `notebook/`（主布局 `notebook/Layout.astro` 保持原路径；`notebook/widget/` 放正文内嵌组件与抽屉内组件，如 `BilibiliPlayer` / `SearchBar` / `WeChatQRCode`）
 - 独立应用子页面 → `app/`
 
 ---
@@ -360,8 +357,8 @@ src/
 
 ## 十、其他约定
 
-- 日期展示用 dayjs + 中文格式：`dayjs(date).format('YYYY 年 MM 月 DD 日')`
-- 相对时间用 `dayjs.plugin(relativeTime)` + `locale('zh-cn')`，如 `dayjs(date).fromNow()`
+- 日期展示用 dayjs，常规格式为 `dayjs(date).format('YYYY 年 MM 月 DD 日')`；存档列表 `MM/DD`、时刻页标题 `YYYY-MM-DD` 等例外见 `DESIGN.md`
+- 相对时间用 `dayjs(date).fromNow()`（locale 与插件由 `@libs/dayjs` 统一配置）
 - README 保持简洁，仅说明项目用途与协议
 - 包管理脚本统一使用 `bunx --bun` 前缀
 - 内容 frontmatter 字段按 `content.config.ts` 的 schema 定义，不得遗漏

@@ -1,36 +1,31 @@
 ---
-import PageInfo from '@components/notebook/article/PageInfo.astro'
 import Layout from '@components/notebook/Layout.astro'
-import MomentLink from '@components/notebook/moment/MomentLink.astro'
-import { getCollection } from 'astro:content'
-import dayjs from 'dayjs'
+import MomentCard from '@components/notebook/moment/MomentCard.astro'
+import { getMoments } from '@libs/content'
+import dayjs from '@libs/dayjs'
 
-const moments = await getCollection('时刻')
+const allMoments = await getMoments()
 ---
 
 <Layout name="时刻">
+  <h1 class="sr-only">时刻</h1>
   <ul
     class:list={[
       'w-full max-w-480',
-      'mx-auto -mb-4 mt-0 p-0',
-      'columns-auto columns-xs',
+      'mx-auto my-0 p-0',
+      'columns-2 lg:columns-3 xl:columns-4',
     ]}
   >
-    {moments
-      .map(moment => moment.data)
-      .sort((a, b) => dayjs(b.date).unix() - dayjs(a.date).unix())
-      .map(moment => (
-        <li class:list={['w-full', 'mb-4', 'list-none']}>
-          <MomentLink
-            href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
-            cover={{
-              path: moment.path,
-              description: moment.name,
-            }}
-            name={moment.name}
-            code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
-          />
-        </li>
-      ))}
+    {allMoments.map(moment => (
+      <li class:list={['w-full', 'mb-4', 'list-none', 'break-inside-avoid']}>
+        <MomentCard
+          href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
+          cover={moment.path}
+          name={moment.name}
+          date={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
+          datetime={dayjs(moment.date).format('YYYY-MM-DD')}
+        />
+      </li>
+    ))}
   </ul>
 </Layout>

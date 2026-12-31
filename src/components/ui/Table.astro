@@ -1,0 +1,18 @@
+---
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<div
+  role="region"
+  aria-label="表格"
+  tabindex="0"
+  class:list={['my-4 w-full overflow-x-auto focus-ring', className]}
+>
+  <table>
+    <slot />
+  </table>
+</div>

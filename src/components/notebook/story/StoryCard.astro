@@ -1,0 +1,61 @@
+---
+import Card from '@components/ui/Card.astro'
+import Image from '@components/ui/Image.astro'
+import type { Article, Story } from '@src/content'
+
+interface Props {
+  story: Story
+  articles: Article[]
+}
+
+const { story, articles } = Astro.props
+---
+
+<Card href={`/stories/${story.id}`} class:list={['p-4']}>
+  {story.cover && (
+    <Image
+      src={story.cover.path}
+      alt={story.cover.description}
+      variant="cover"
+      class:list={[
+        'bg-neutral-200 dark:bg-neutral-900',
+        'rounded-md',
+        'aspect-1/1',
+      ]}
+    />
+  )}
+
+  <section
+    class:list={[
+      'w-full px-1',
+      'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5',
+    ]}
+  >
+    <h2
+      class:list={[
+        'm-0',
+        'font-bold leading-normal text-base text-pretty',
+        'truncate',
+      ]}
+    >
+      # {story.name}
+    </h2>
+    <span
+      class:list={[
+        'shrink-0',
+        'text-sm text-neutral-500 dark:text-neutral-400 leading-normal',
+      ]}
+    >
+      ×{articles.length}
+    </span>
+    <p
+      class:list={[
+        'col-span-2 w-full m-0',
+        'text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed',
+        'truncate',
+      ]}
+    >
+      {story.description}
+    </p>
+  </section>
+</Card>

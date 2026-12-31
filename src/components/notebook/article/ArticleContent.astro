@@ -1,49 +1,18 @@
 ---
-import Divider from '@components/ui/Divider.astro'
-import A from '@components/ui/markdown/A.astro'
-import Blockquote from '@components/ui/markdown/Blockquote.astro'
-import Code from '@components/ui/markdown/code/Code.astro'
-import Pre from '@components/ui/markdown/code/Pre.astro'
-import Em from '@components/ui/markdown/Em.astro'
-import H1 from '@components/ui/markdown/heading/H1.astro'
-import H2 from '@components/ui/markdown/heading/H2.astro'
-import H3 from '@components/ui/markdown/heading/H3.astro'
-import H4 from '@components/ui/markdown/heading/H4.astro'
-import H5 from '@components/ui/markdown/heading/H5.astro'
-import H6 from '@components/ui/markdown/heading/H6.astro'
-import Hr from '@components/ui/markdown/Hr.astro'
-import Li from '@components/ui/markdown/list/Li.astro'
-import Ol from '@components/ui/markdown/list/Ol.astro'
-import Ul from '@components/ui/markdown/list/Ul.astro'
-import Image from '@components/ui/markdown/media/Image.astro'
-import Null from '@components/ui/markdown/Null.astro'
-import P from '@components/ui/markdown/P.astro'
-import Table from '@components/ui/markdown/table/Table.astro'
-import Tbody from '@components/ui/markdown/table/Tbody.astro'
-import Td from '@components/ui/markdown/table/Td.astro'
-import Tfoot from '@components/ui/markdown/table/Tfoot.astro'
-import Th from '@components/ui/markdown/table/Th.astro'
-import Thead from '@components/ui/markdown/table/Thead.astro'
-import Tr from '@components/ui/markdown/table/Tr.astro'
+import Image from '@components/ui/Image.astro'
+import Link from '@components/ui/Link.astro'
 import Spacer from '@components/ui/Spacer.astro'
-import type { MarkdownHeading } from 'astro'
+import Table from '@components/ui/Table.astro'
+import dayjs from '@libs/dayjs'
+import '@libs/markdown.css'
+import type { Article } from '@src/content'
 import { Icon } from 'astro-icon/components'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
-import dayjs from 'dayjs'
-import 'dayjs/locale/zh-cn'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import type { Article } from '@src/content'
-
-dayjs.extend(relativeTime)
-dayjs.locale('zh-cn')
 
 interface Props extends Article {
   content: AstroComponentFactory
-  components?: Record<string, AstroComponentFactory>
-  headings?: MarkdownHeading[]
-  icon?: string
-  message?: string
-  layout?: 'article' | 'story'
+  body?: string
+  variant?: 'article' | 'story'
 }
 
 const {
@@ -52,190 +21,138 @@ const {
   description,
   id,
   date,
-  cover,
   license,
   content,
-  icon,
-  message,
-  components,
-  headings,
-  layout = 'article',
+  body,
+  archived = false,
+  variant = 'article',
 } = Astro.props
 const Content = content
+const isStory = variant === 'story'
+const created = dayjs(date.created)
+const updated = dayjs(date.updated)
+
+const empty = !(body ?? '')
+  .replace(/^(import|export)\b.*$/gm, '')
+  .replace(/^#{1,6}\s+.*$/gm, '')
+  .trim()
 
 const markdownReset = {
-  h1: H1,
-  h2: H2,
-  h3: H3,
-  h4: H4,
-  h5: H5,
-  h6: H6,
-  a: A,
-  p: P,
+  h1: 'template',
+  a: Link,
   img: Image,
-  hr: Hr,
-  code: Code,
-  pre: Pre,
-  blockquote: Blockquote,
-  ul: Ul,
-  ol: Ol,
-  li: Li,
   table: Table,
-  thead: Thead,
-  tbody: Tbody,
-  tfoot: Tfoot,
-  tr: Tr,
-  th: Th,
-  td: Td,
-  em: Em,
-  ...components,
 }
 ---
 
 <article
   class:list={[
     'relative',
-    'w-[calc(100%+(--spacing(8)))] sm:w-full max-w-144',
-    '-mx-4 sm:mx-auto px-8 pt-8 pb-6',
+    'w-[calc(100%+(--spacing(8)))] sm:w-full max-w-176',
+    '-mx-4 sm:mx-auto',
     'bg-white dark:bg-neutral-850',
-    'rounded-4xl sm:rounded-2xl',
+    'rounded-4xl',
+    'p-8 pb-7 sm:px-10 sm:pt-9 sm:pb-7',
+    'flex flex-col gap-8',
+    isStory && '[&:has(iframe:last-child)]:pb-4',
+    isStory && '[&:has(p:last-child>img:last-child)]:pb-4',
+    isStory && 'sm:[&:has(iframe:last-child)]:pb-6',
+    isStory && 'sm:[&:has(p:last-child>img:last-child)]:pb-6',
   ]}
 >
-  <section
-    class:list={[
-      'relative',
-      'flex items-baseline gap-x-3 gap-y-0 flex-wrap',
-      'pr-20 pb-1.5',
-    ]}
-  >
-    {icon && (
-      <Icon
-        aria-hidden="true"
-        name={icon}
+  <header class:list={['relative z-1', 'flex flex-col gap-1']}>
+    <section class:list={['flex items-baseline gap-4']}>
+      <h1
+        id={id}
         class:list={[
-          'absolute -right-0 -top-2 z-0',
-          'w-18 h-18',
-          'text-neutral-100 dark:text-neutral-800',
-        ]}
-      />
-    )}
-
-    <h1
-      id={id}
-      class:list={[
-        'z-1',
-        'm-0 p-0',
-        'text-pretty font-bold leading-[1.5] text-2xl',
-      ]}
-    >
-      {name}
-    </h1>
-    {subtitle && (
-      <span
-        class:list={[
-          'z-1',
-          'font-medium leading-[1.5] text-xl text-neutral-500 dark:text-neutral-400',
-          'truncate',
+          'm-0 p-0',
+          'text-pretty font-bold leading-normal text-2xl',
         ]}
       >
-        {subtitle}
-      </span>
-    )}
-  </section>
-  <section
-    class:list={[
-      'w-full',
-      '-mt-1',
-      'flex items-center gap-3',
-      'text-sm truncate text-neutral-500 dark:text-neutral-400 leading-[1.625]',
-    ]}
-  >
-    <time>{dayjs(date.created).format('YYYY 年 MM 月 DD 日')}</time>
-  </section>
+        {name}
+      </h1>
+      {subtitle && (
+        <span
+          class:list={[
+            'font-medium leading-normal text-xl',
+            'text-neutral-500 dark:text-neutral-400',
+          ]}
+        >
+          {subtitle}
+        </span>
+      )}
+    </section>
 
-  <span class:list={['flex', 'mt-8']}></span>
-  {layout === 'article' && message ? (
-    <div
+    <p
       class:list={[
-        'w-[calc(100%+(--spacing(8)))]',
-        '-mx-4 -my-2 px-4 py-3 sm:py-2.5',
+        'm-0',
+        'text-neutral-500 dark:text-neutral-400 leading-relaxed text-justify',
+      ]}
+    >
+      {description}
+    </p>
+
+    {!isStory && (
+      <time
+        datetime={created.format('YYYY-MM-DD')}
+        class:list={[
+          'py-0.5',
+          'text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed',
+        ]}
+      >
+        {created.format('YYYY 年 MM 月 DD 日')}
+      </time>
+    )}
+  </header>
+
+  {archived && (
+    <div
+      role="note"
+      class:list={[
+        'w-full',
+        'px-4 py-2.5',
         'flex items-center justify-center gap-2',
         'text-sm text-black',
         'bg-yellow-300 dark:bg-yellow-400',
-        'rounded-full sm:rounded-md',
+        'rounded-md',
       ]}
     >
       <Icon
-        aria-label="提示"
+        aria-hidden="true"
         name="ri:error-warning-fill"
-        class:list={['w-4 h-4']}
+        class:list={['w-4 h-4 shrink-0']}
       />
-      <span>{message}</span>
+      <span>本文编写时间较早，内容可能已经过时</span>
     </div>
-  ) : (
-    <Divider />
   )}
 
-  <span class:list={['flex', 'mb-8']}></span>
-  <Content
-    components={{
-      ...markdownReset,
-      h1: Null,
-    }}
-  />
-  <span id="底部" class:list={['flex', 'mt-8']}></span>
+  <div class:list={['min-w-0 flex flex-col']}>
+    <div data-markdown class:list={['[&>*:first-child]:mt-0']}>
+      {empty ? (
+        <span class:list={['sr-only']}>暂无内容</span>
+      ) : (
+        <Content components={markdownReset} />
+      )}
+    </div>
 
-  <section
-    class:list={[
-      'w-full',
-      'py-1',
-      'flex items-center gap-3',
-      'text-sm truncate text-neutral-500 dark:text-neutral-400',
-    ]}
-  >
-    <time title={`更新于 ${dayjs(date.updated).format('YYYY 年 MM 月 DD 日')}`}>
-      更新于 {dayjs(date.updated).fromNow()}
-    </time>
-    <Spacer />
-    <span>{license}</span>
-  </section>
+    {!isStory && (
+      <section
+        class:list={[
+          'w-full',
+          'mt-8 py-1',
+          'flex items-center gap-3',
+          'text-sm truncate text-neutral-500 dark:text-neutral-400',
+        ]}
+      >
+        <time
+          datetime={updated.format('YYYY-MM-DD')}
+          title={`更新于 ${updated.format('YYYY 年 MM 月 DD 日')}`}
+        >
+          更新于 {updated.fromNow()}
+        </time>
+        <Spacer />
+        <span>{license}</span>
+      </section>
+    )}
+  </div>
 </article>
-
-<slot />
-
-<style>
-  @reference "tailwindcss";
-
-  article :global(.wrapper) {
-    @apply -mx-4 my-4;
-    width: calc(100% + 2rem);
-  }
-
-  article :global(iframe) {
-    @apply -mx-4 my-4 rounded-md;
-    width: calc(100% + 2rem);
-  }
-
-  article :global(li) :global(.wrapper),
-  article :global(details) :global(.wrapper),
-  article :global(blockquote) :global(.wrapper) {
-    @apply w-full mx-0 my-4;
-  }
-
-  article :global(details) {
-    @apply flex flex-col;
-  }
-
-  article :global(summary) {
-    @apply w-fit font-bold cursor-pointer;
-  }
-
-  article :global(.astro-code) {
-    @apply mx-0 my-4 p-4 rounded-md bg-neutral-100 dark:bg-neutral-900;
-  }
-
-  article > :global(.astro-code) {
-    @apply -mx-4;
-    width: calc(100% + 2rem);
-  }
-</style>

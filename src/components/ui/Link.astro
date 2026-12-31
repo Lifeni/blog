@@ -1,0 +1,47 @@
+---
+import { linkProps } from '@libs/utils'
+
+interface Props {
+  href: string
+  variant?: 'blue' | 'neutral'
+  rounded?: boolean
+  title?: string
+  class?: string
+}
+
+const {
+  href,
+  variant = 'blue',
+  rounded = false,
+  class: className,
+  ...props
+} = Astro.props
+
+const variantClass = {
+  blue: [
+    'text-indigo-500 dark:text-indigo-400',
+    'hover:text-indigo-600 dark:hover:text-indigo-300',
+  ],
+  neutral: [
+    'text-neutral-500 hover:text-neutral-600',
+    'dark:text-neutral-400 dark:hover:text-neutral-300',
+  ],
+}
+---
+
+<a
+  href={href}
+  {...linkProps(href)}
+  {...props}
+  class:list={[
+    ...variantClass[variant],
+    'focus-ring',
+    rounded ? 'rounded-full' : 'rounded-md',
+    'no-underline',
+    'break-words',
+    'transition-all',
+    className,
+  ]}
+>
+  <slot />
+</a>

@@ -5,4 +5,5 @@ node_modules
 src/content
 AGENTS.md
 .opencode
+.openidea
 bun.lock

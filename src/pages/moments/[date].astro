@@ -1,39 +1,55 @@
 ---
-import PageInfo from '@components/notebook/article/PageInfo.astro'
 import Layout from '@components/notebook/Layout.astro'
-import MomentLink from '@components/notebook/moment/MomentLink.astro'
+import MomentCard from '@components/notebook/moment/MomentCard.astro'
 import MomentPhoto from '@components/notebook/moment/MomentPhoto.astro'
+import { getMomentEntries, getMoments } from '@libs/content'
+import dayjs from '@libs/dayjs'
+import { render } from 'astro:content'
 import { Icon } from 'astro-icon/components'
-import { getCollection, render } from 'astro:content'
-import dayjs from 'dayjs'
+import '@libs/markdown.css'
 
-export async function getStaticPaths() {
-  const moments = await getCollection('时刻')
-  return moments.map(moment => ({
-    params: { date: dayjs(moment.data.date).format('YYYY-MM-DD') },
-    props: { moment },
-  }))
+export const getStaticPaths = async () => {
+  const seen = new Map<string, string>()
+  return (await getMomentEntries()).map(moment => {
+    const date = dayjs(moment.data.date).format('YYYY-MM-DD')
+    const existing = seen.get(date)
+    if (existing) {
+      throw new Error(`时刻日期冲突：${date}（${existing} 与 ${moment.id}）`)
+    }
+    seen.set(date, moment.id)
+    return {
+      params: { date },
+      props: { moment },
+    }
+  })
 }
 
 const { moment } = Astro.props
-const { Content, headings } = await render(moment)
+const { Content } = await render(moment)
 
-const moments = await getCollection('时刻')
+const hasBody = Boolean(moment.body?.trim())
+const current = dayjs(moment.data.date)
+const year = current.year()
+
+const moments = await getMoments()
 const yearMoments = moments
-  .map(moment => moment.data)
-  .sort((a, b) => dayjs(a.date).unix() - dayjs(b.date).unix())
   .filter(
     target =>
-      dayjs(moment.data.date).isSame(dayjs(target.date), 'year') &&
-      target.name !== moment.data.name,
+      current.isSame(dayjs(target.date), 'year') &&
+      dayjs(target.date).unix() !== current.unix(),
   )
+  .sort((a, b) => dayjs(a.date).unix() - dayjs(b.date).unix())
+const hasMore = yearMoments.length > 0
 ---
 
 <Layout
-  name={dayjs(moment.data.date).format('YYYY-MM-DD')}
+  name={current.format('YYYY-MM-DD')}
   description={`${moment.data.name}，${moment.data.location}`}
 >
-  <MomentPhoto {...moment.data} />
+  <h1 class="sr-only">{moment.data.name}</h1>
+  <MomentPhoto {...moment.data} flip={hasBody}>
+    <Content />
+  </MomentPhoto>
   <section class:list={['w-full', 'mx-auto px-0', 'flex flex-col gap-4']}>
     <div
       class:list={[
@@ -43,52 +59,40 @@ const yearMoments = moments
       ]}
     >
       <span class:list={['flex', 'whitespace-nowrap']}>
-        {yearMoments.length > 0 ? (
-          <Fragment>
-            {dayjs(moment.data.date).year()} 年还有 {yearMoments.length} 个时刻
-          </Fragment>
-        ) : (
-          <Fragment>
-            没有更多 {dayjs(moment.data.date).year()} 年的时刻
-          </Fragment>
-        )}
+        {hasMore
+          ? `${year} 年还有 ${yearMoments.length} 个时刻`
+          : `没有更多 ${year} 年的时刻`}
       </span>
       <Icon
         aria-hidden="true"
-        name={
-          yearMoments.length > 0
-            ? 'ri:arrow-down-double-line'
-            : 'ri:camera-4-line'
-        }
+        name={hasMore ? 'ri:arrow-down-double-line' : 'ri:camera-4-line'}
         class:list={['w-4 h-4']}
       />
     </div>
 
-    {yearMoments.length > 0 && (
+    {hasMore && (
       <ul
+        aria-label="同年时刻"
         class:list={[
-          'w-auto max-w-full',
+          'w-full max-w-full',
           'mx-auto my-0 p-0',
-          'flex items-center gap-4',
-          'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          'flex flex-wrap items-center justify-center gap-4',
+          'list-none',
         ]}
       >
-        {yearMoments.map(moment => (
-          <li class:list={['w-full', 'list-none']}>
-            <MomentLink
-              href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
-              cover={{
-                path: moment.path,
-                description: moment.name,
-              }}
-              name={moment.name}
-              code={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
-              class:list={['!w-auto !h-60 sm:!h-72']}
+        {yearMoments.map(item => (
+          <li class:list={['w-full sm:w-fit shrink-0', 'list-none']}>
+            <MomentCard
+              href={`/moments/${dayjs(item.date).format('YYYY-MM-DD')}`}
+              cover={item.path}
+              name={item.name}
+              date={dayjs(item.date).format('YYYY 年 MM 月 DD 日')}
+              datetime={dayjs(item.date).format('YYYY-MM-DD')}
+              variant="thumb"
             />
           </li>
         ))}
       </ul>
     )}
   </section>
-  <PageInfo slot="[+]" text={`「 ${moment.data.name} 」`} />
 </Layout>

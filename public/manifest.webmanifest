@@ -3,8 +3,8 @@
   "short_name": "记录干杯",
   "description": "个人网站「记录干杯」，在这里记录一些技术相关的文章、尝试一些新的技术。",
   "start_url": "/",
-  "background_color": "#0d1117",
-  "theme_color": "#feec44",
+  "background_color": "#f5f5f5",
+  "theme_color": "#F8D800",
   "display": "minimal-ui",
   "icons": [
     {
@@ -46,6 +46,12 @@
       "src": "icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512x512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

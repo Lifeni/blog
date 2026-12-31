@@ -1,43 +1,31 @@
 ---
 import ArticleContent from '@components/notebook/article/ArticleContent.astro'
-import TableOfContents from '@components/notebook/article/TableOfContents.astro'
 import Layout from '@components/notebook/Layout.astro'
-import { getCollection, render } from 'astro:content'
-import dayjs from 'dayjs'
-import 'dayjs/locale/zh-cn'
-import relativeTime from 'dayjs/plugin/relativeTime'
+import { getArchiveEntries } from '@libs/content'
+import { render } from 'astro:content'
 
-dayjs.extend(relativeTime)
-dayjs.locale('zh-cn')
-
-export async function getStaticPaths() {
-  const archives = await getCollection('存档')
-  return archives
-    .filter(archive => import.meta.env.DEV || !archive.data.draft)
-    .map(archive => ({
-      params: { id: archive.data.id },
-      props: { archive },
-    }))
-}
+export const getStaticPaths = async () =>
+  (await getArchiveEntries()).map(archive => ({
+    params: { id: archive.data.id },
+    props: { archive },
+  }))
 
 const { archive } = Astro.props
-const { Content, headings } = await render(archive)
+const { Content } = await render(archive)
+const coverImage = archive.data.cover
+  ? new URL(archive.data.cover.path.src, Astro.site).href
+  : undefined
 ---
 
-<Layout name={archive.data.name} description={archive.data.description}>
+<Layout
+  name={archive.data.name}
+  description={archive.data.description}
+  image={coverImage}
+>
   <ArticleContent
     {...archive.data}
-    id={headings[0].slug}
-    cover={
-      archive.data.cover && {
-        path: archive.data.cover?.path,
-        description: archive.data.cover?.description || '',
-      }
-    }
     content={Content}
-    message={`本文编写于 ${dayjs(archive.data.date.created).fromNow()}，内容可能过时`}
-    icon="ri:folder-open-fill"
-    headings={headings}
+    body={archive.body}
+    archived
   />
-  {headings && <TableOfContents slot="[+]" headings={headings} />}
 </Layout>

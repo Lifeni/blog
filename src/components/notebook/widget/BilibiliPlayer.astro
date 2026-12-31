@@ -1,18 +1,16 @@
 ---
-// @ts-nocheck
 interface Props {
   id: string
+  title?: string
 }
 
-const { id } = Astro.props
+const { id, title = 'Bilibili 视频播放器' } = Astro.props
 ---
 
 <iframe
-  src={`//player.bilibili.com/player.html?isOutside=true&bvid=${id}&p=1&autoplay=0`}
-  scrolling="no"
-  border="0"
-  frameborder="no"
-  framespacing="0"
+  src={`https://player.bilibili.com/player.html?isOutside=true&bvid=${id}&p=1&autoplay=0`}
+  title={title}
+  loading="lazy"
   allowfullscreen="true"
-  class:list={['wrapper', 'h-60 sm:h-90', 'flex', 'rounded-md overflow-hidden']}
+  class:list={['h-auto aspect-video', 'overflow-hidden']}
 ></iframe>

@@ -6,8 +6,8 @@ import { z } from 'astro/zod'
 const articleSchema = (image: ImageFunction) =>
   z.object({
     name: z.string(),
-    description: z.string(),
     subtitle: z.string().optional(),
+    description: z.string(),
     id: z.string(),
     cover: z
       .object({
@@ -25,16 +25,8 @@ const articleSchema = (image: ImageFunction) =>
 
 const articles = defineCollection({
   loader: glob({
-    pattern: '**/*.{md,mdx}',
-    base: './src/content/文章',
-  }),
-  schema: ({ image }) => articleSchema(image),
-})
-
-const archives = defineCollection({
-  loader: glob({
-    pattern: '**/*.{md,mdx}',
-    base: './src/content/存档',
+    pattern: ['文章/**/*.{md,mdx}', '存档/**/*.{md,mdx}'],
+    base: './src/content',
   }),
   schema: ({ image }) => articleSchema(image),
 })
@@ -47,6 +39,7 @@ const stories = defineCollection({
   schema: ({ image }) =>
     articleSchema(image).extend({
       articles: z.array(z.string()).optional(),
+      index: z.boolean().default(true),
     }),
 })
 
@@ -59,15 +52,15 @@ const moments = defineCollection({
     z.object({
       name: z.string(),
       date: z.date(),
-      camera: z.string(),
       location: z.string(),
       path: image(),
+      camera: z.string(),
+      ai: z.boolean().optional(),
     }),
 })
 
 export const collections = {
   文章: articles,
-  存档: archives,
   专题: stories,
   时刻: moments,
 }

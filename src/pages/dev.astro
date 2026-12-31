@@ -1,17 +1,13 @@
 ---
-import Root from '@components/layout/Root.astro'
-import Placeholder from '@components/ui/Placeholder.astro'
+import NoticePage from '@components/layout/NoticePage.astro'
+import { sites } from '@libs/configs'
 
-const code = 'Todo'
-const description = '代码可行'
-const warning = ['「代码可行」正在开发中', 'This page is under development']
+const site = sites.dev
 ---
 
-<Root
-  name="代码可行"
-  description="这里有一些做过的开源项目。"
-  color="#f75248"
-  favicon="/dev/favicon.svg"
->
-  <Placeholder code={code} description={description} warning={warning} />
-</Root>
+<NoticePage
+  {...site}
+  title={site.name}
+  code="Todo"
+  warning={[`「${site.name}」正在开发中`, 'This page is under development']}
+/>

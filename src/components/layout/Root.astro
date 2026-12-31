@@ -1,28 +1,31 @@
 ---
+import { ClientRouter } from 'astro:transitions'
 import '@fontsource-variable/fira-code'
 import '@fontsource-variable/inter'
 import '@libs/reset.css'
-import { ClientRouter } from 'astro:transitions'
 
 interface Props {
   name: string
   description: string
   color: string
   favicon: string
-  class?: string
+  image?: string
 }
 
-const { name, description, color, favicon, class: className } = Astro.props
+const { name, description, color, favicon, image } = Astro.props
+
+const shareImage = image ?? new URL('/icons/icon-512x512.png', Astro.site).href
+const twitterCard = image ? 'summary_large_image' : 'summary'
 ---
 
 <!doctype html>
 <html
-  lang="zh-cn"
+  lang="zh-CN"
   class:list={[
     'bg-neutral-100 dark:bg-neutral-900',
     'font-sans text-neutral-950 dark:text-neutral-100',
     'tabular-nums',
-    'overflow-x-hidden overflow-y-scroll scroll-smooth scroll-p-8',
+    'overflow-x-hidden overflow-y-auto scroll-smooth scroll-p-8',
   ]}
 >
   <head>
@@ -31,13 +34,29 @@ const { name, description, color, favicon, class: className } = Astro.props
     <title>{name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={color} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
     <link rel="icon" href={favicon} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="generator" content={Astro.generator} />
     <ClientRouter />
   </head>
-  <body class:list={['relative', 'min-h-screen', 'flex flex-col', className]}>
-    <a id="↑" class="sr-only"></a>
+  <body
+    class:list={[
+      'relative',
+      'min-h-screen',
+      'flex flex-col',
+      'bg-neutral-100 dark:bg-neutral-900',
+    ]}
+  >
     <slot />
   </body>
 </html>
@@ -65,15 +84,6 @@ const { name, description, color, favicon, class: className } = Astro.props
   }
 
   @theme {
-    --writing-normal: horizontal-tb;
-    --writing-vertical: vertical-lr;
-    --writing-vertical-reverse: vertical-rl;
-    --writing-sideways: sideways-lr;
-    --writing-sideways-reverse: sideways-rl;
-  }
-
-  @theme {
-    --color-neutral-750: oklch(33.5% 0 0);
     --color-neutral-800: oklch(28.2% 0 0);
     --color-neutral-850: oklch(24.7% 0 0);
   }
@@ -90,7 +100,21 @@ const { name, description, color, favicon, class: className } = Astro.props
     }
   }
 
-  @utility writing-* {
-    writing-mode: --value(--writing-*);
+  @utility focus-ring {
+    &:focus-visible {
+      @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+    }
+  }
+
+  @utility focus-within-ring {
+    &:focus-within {
+      @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+    }
+  }
+
+  @utility peer-focus-ring {
+    .peer:focus-visible ~ & {
+      @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+    }
   }
 </style>

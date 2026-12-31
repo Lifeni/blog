@@ -1,0 +1,88 @@
+---
+import Root from '@components/layout/Root.astro'
+
+interface Props {
+  name: string
+  description: string
+  title: string
+  code: string | number
+  color: string
+  favicon: string
+  warning?: string[]
+}
+
+const { name, description, title, code, color, favicon, warning } = Astro.props
+---
+
+<Root name={name} description={description} color={color} favicon={favicon}>
+  <main class:list={['flex flex-col items-center justify-center flex-1']}>
+    <div
+      class:list={[
+        'flex-1 flex flex-col items-center justify-center gap-2',
+        'select-none',
+      ]}
+    >
+      <code class:list={['m-0', 'text-6xl font-mono font-bold']}>{code}</code>
+      <h1
+        class:list={[
+          'm-0',
+          'text-xl text-neutral-500 dark:text-neutral-400 font-medium',
+          'text-pretty',
+        ]}
+      >
+        {title}
+      </h1>
+    </div>
+    {warning && (
+      <div
+        class:list={['warning', 'fixed left-0 bottom-0 z-50', 'select-none']}
+      >
+        <span class:list={['sr-only']}>{warning.join('，')}</span>
+        <div class:list={['stripe', 'stripe-top']} aria-hidden="true" />
+        <div
+          class:list={[
+            'w-screen',
+            'py-2',
+            'flex items-center justify-center flex-nowrap gap-8',
+            'text-lg font-mono font-bold text-black uppercase',
+            'whitespace-nowrap',
+            'bg-(--warning-color)',
+          ]}
+          aria-hidden="true"
+        >
+          {Array.from({ length: 20 }).flatMap(() =>
+            warning.map(message => <span>{message}</span>),
+          )}
+        </div>
+        <div class:list={['stripe', 'stripe-bottom']} aria-hidden="true" />
+      </div>
+    )}
+  </main>
+</Root>
+
+<style>
+  @reference "tailwindcss";
+
+  .warning {
+    --warning-color: #f8d800;
+  }
+
+  .stripe {
+    @apply w-screen h-2;
+    background: repeating-linear-gradient(
+      var(--angle),
+      #000000 0,
+      #000000 0.5rem,
+      var(--warning-color) 0.5rem,
+      var(--warning-color) 1rem
+    );
+  }
+
+  .stripe-top {
+    --angle: -60deg;
+  }
+
+  .stripe-bottom {
+    --angle: 60deg;
+  }
+</style>

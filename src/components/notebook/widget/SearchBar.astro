@@ -7,17 +7,19 @@ import { Icon } from 'astro-icon/components'
   method="get"
   target="_blank"
   class:list={[
-    'group',
     'w-full',
     'px-2 py-1',
     'flex flex-row items-center justify-between',
     'bg-neutral-100 dark:bg-neutral-800',
-    'focus-within:outline-yellow-500 dark:focus-within:outline-yellow-400 focus-within:outline-4 focus-within:outline-offset-1',
+    'focus-within-ring',
     'rounded-md',
     'transition-all',
   ]}
 >
   <input type="hidden" name="q" value="site:lifeni.life" />
+  <label for="search" class:list={['sr-only']}>
+    搜索
+  </label>
   <input
     type="search"
     name="q"
@@ -28,7 +30,7 @@ import { Icon } from 'astro-icon/components'
       'w-full px-2 py-2',
       'flex flex-1',
       'border-none',
-      'text-neutral-900 dark:text-neutral-100 font-sans font-medium',
+      'text-neutral-950 dark:text-neutral-100 font-sans font-medium',
       'bg-transparent',
       'focus:outline-none',
       'placeholder:text-neutral-500 dark:placeholder:text-neutral-400',
@@ -40,7 +42,6 @@ import { Icon } from 'astro-icon/components'
     <Icon
       aria-hidden="true"
       name="ri:search-line"
-      title="搜索"
       class:list={['w-4 h-4', 'text-neutral-500 dark:text-neutral-400']}
     />
   </span>

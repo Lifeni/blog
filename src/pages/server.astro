@@ -1,17 +1,13 @@
 ---
-import Root from '@components/layout/Root.astro'
-import Placeholder from '@components/ui/Placeholder.astro'
+import NoticePage from '@components/layout/NoticePage.astro'
+import { sites } from '@libs/configs'
 
-const code = 'Todo'
-const description = '越过长城'
-const warning = ['「越过长城」正在开发中', 'This page is under development']
+const site = sites.server
 ---
 
-<Root
-  name="越过长城"
-  description="Across the Great Wall we can reach every corner of the world."
-  color="#40d583"
-  favicon="/server/favicon.svg"
->
-  <Placeholder code={code} description={description} warning={warning} />
-</Root>
+<NoticePage
+  {...site}
+  title={site.name}
+  code="Todo"
+  warning={[`「${site.name}」正在开发中`, 'This page is under development']}
+/>

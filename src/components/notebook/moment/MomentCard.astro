@@ -1,0 +1,93 @@
+---
+import Card from '@components/ui/Card.astro'
+import Image from '@components/ui/Image.astro'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  name?: string
+  date?: string
+  datetime?: string
+  href: string
+  cover: ImageMetadata
+  variant?: 'card' | 'thumb'
+  class?: string
+}
+
+const {
+  name,
+  date,
+  datetime,
+  href,
+  cover,
+  variant = 'card',
+  class: className,
+} = Astro.props
+
+const label = [name, date].filter(Boolean).join('，')
+const thumb = variant === 'thumb'
+---
+
+<Card
+  href={href}
+  label={label || undefined}
+  class:list={['h-fit max-h-full', className]}
+>
+  <Image
+    src={cover}
+    variant="cover"
+    class:list={[
+      'text-sm text-white dark:text-neutral-850 leading-12',
+      'bg-white dark:bg-neutral-850',
+      'scale-100 group-hover:scale-105',
+      thumb && 'sm:w-auto sm:h-72',
+      'transition-transform duration-250',
+    ]}
+  />
+
+  <div
+    class:list={[
+      'pointer-events-none',
+      'absolute inset-x-0 bottom-0 h-24',
+      'bg-linear-to-t from-black/70 to-transparent',
+    ]}
+  ></div>
+
+  <div
+    class:list={[
+      'absolute bottom-0 left-0',
+      'w-full',
+      'px-4 py-3',
+      'flex flex-row items-center gap-2',
+      'text-neutral-100',
+      'whitespace-nowrap overflow-hidden',
+    ]}
+  >
+    {name && (
+      <h2
+        class:list={[
+          'hidden sm:block',
+          'm-0 min-w-0 flex-1',
+          'font-bold text-sm text-pretty',
+          'truncate',
+          'drop-shadow-lg/50',
+        ]}
+      >
+        {name}
+      </h2>
+    )}
+
+    {date && (
+      <time
+        datetime={datetime}
+        class:list={[
+          'm-0 p-0 shrink-0',
+          'text-xs sm:text-sm',
+          'drop-shadow-lg/50',
+          'truncate',
+        ]}
+      >
+        {date}
+      </time>
+    )}
+  </div>
+</Card>

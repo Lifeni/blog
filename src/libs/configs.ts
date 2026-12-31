@@ -1,3 +1,31 @@
+export const sites = {
+  main: {
+    name: '记录干杯',
+    description: '欢迎来到「记录干杯」，在这里记录下一些回忆，做点有趣的事。',
+    color: '#F8D800',
+    favicon: '/favicon.svg',
+  },
+  dev: {
+    name: '代码可行',
+    description: '这里有一些做过的开源项目。',
+    color: '#03A9F4',
+    favicon: '/dev/favicon.svg',
+  },
+  lab: {
+    name: '时间之外',
+    description: '在这里做一些有意思的东西。',
+    color: '#F44336',
+    favicon: '/lab/favicon.svg',
+  },
+  server: {
+    name: '越过长城',
+    description:
+      'Across the Great Wall we can reach every corner of the world.',
+    color: '#28C76F',
+    favicon: '/server/favicon.svg',
+  },
+} as const
+
 export const pages = [
   {
     name: '文章',
@@ -6,16 +34,16 @@ export const pages = [
     id: 'articles',
   },
   {
-    name: '存档',
-    href: '/archives',
-    icon: ['ri:folder-3-fill', 'ri:folder-open-fill'],
-    id: 'archives',
-  },
-  {
     name: '专题',
     href: '/stories',
     icon: ['ri:chat-3-fill', 'ri:chat-thread-fill'],
     id: 'stories',
+  },
+  {
+    name: '存档',
+    href: '/archives',
+    icon: ['ri:folder-3-fill', 'ri:folder-open-fill'],
+    id: 'archives',
   },
   {
     name: '时刻',
@@ -27,40 +55,9 @@ export const pages = [
 
 export const travellings = {
   name: '开往',
-  icon: 'ri:subway-fill',
   href: 'https://www.travellings.cn/go.html',
+  avatar: '/friends/travellings.svg',
 }
-
-export const up = {
-  name: 'UP!',
-  href: '#↑',
-  icon: 'ri:triangle-fill',
-}
-
-export const github = {
-  name: 'GitHub',
-  icon: 'ri:github-fill',
-  href: 'https://github.com/Lifeni',
-}
-
-export const shortcuts = [
-  {
-    name: '开往',
-    icon: 'ri:planet-fill',
-    href: 'https://www.travellings.cn/go.html',
-  },
-
-  {
-    name: '邮箱',
-    icon: 'ri:mail-fill',
-    href: 'mailto:liangfengning@foxmail.com',
-  },
-  {
-    name: 'Hello',
-    icon: 'ri:terminal-box-fill',
-    href: 'https://lifeni.life/hello',
-  },
-]
 
 export const apps = [
   {
@@ -81,7 +78,6 @@ export const apps = [
         avatar: '/apps/file.lifeni.life.svg',
       },
     ],
-    avatar: 'ri:gamepad-line',
   },
   {
     name: '朋友',
@@ -121,8 +117,8 @@ export const apps = [
         href: 'https://bakapiano.github.io/',
         avatar: '/friends/Bakapiano.webp',
       },
+      travellings,
     ],
-    avatar: 'ri:user-smile-line',
   },
   {
     name: '网站',
@@ -138,7 +134,6 @@ export const apps = [
         avatar: '/apps/the-algorithm.dist.run.svg',
       },
     ],
-    avatar: 'ri:global-line',
   },
 ]
 
@@ -193,6 +188,7 @@ const archiveIds = [
 export const redirects = {
   '/article/bye-2023': '/articles/bye-2023',
   '/story/bye-2024': '/articles/bye-2024',
+  '/articles/update-2026-01': '/articles/update-2026',
   ...Object.fromEntries(
     archiveIds.map(id => [`/article/${id}`, `/archives/${id}`]),
   ),

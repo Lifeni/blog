@@ -1,16 +1,17 @@
 ---
-import Root from '@components/layout/Root.astro'
-import Placeholder from '@components/ui/Placeholder.astro'
+import NoticePage from '@components/layout/NoticePage.astro'
+import { sites } from '@libs/configs'
 
+const site = sites.main
 const code = '500'
-const description = '服务器出错'
+const title = '服务器出错'
 ---
 
-<Root
+<NoticePage
   name={code}
-  description={description}
-  color="#feec44"
-  favicon="/favicon.svg"
->
-  <Placeholder code={code} description={description} />
-</Root>
+  description={title}
+  title={title}
+  code={code}
+  color={site.color}
+  favicon={site.favicon}
+/>

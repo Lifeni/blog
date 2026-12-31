@@ -1,55 +1,44 @@
 ---
 import Card from '@components/ui/Card.astro'
+import Image from '@components/ui/Image.astro'
 import Spacer from '@components/ui/Spacer.astro'
+import dayjs from '@libs/dayjs'
+import { getArticleHref } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
-import { Image } from 'astro:assets'
-import dayjs from 'dayjs'
 import type { Article } from '@src/content'
 
 interface Props {
   article: Article
-  path?: string
+  class?: string
 }
 
-const { article, path = 'articles' } = Astro.props
+const { article, class: className } = Astro.props
 ---
 
-<Card
-  href={`/${path}/${article.id}`}
-  class:list={[
-    'group',
-    'relative z-1 hover:z-10',
-    'p-4',
-    'flex flex-col gap-4',
-    'overflow-hidden',
-  ]}
->
+<Card href={getArticleHref(article)} class:list={['p-4', className]}>
   {article.cover && (
     <Image
       src={article.cover.path}
       alt={article.cover.description}
-      title={article.cover.description}
-      loading="lazy"
-      layout="full-width"
+      variant="cover"
       class:list={[
-        'w-full h-auto',
         'bg-neutral-200 dark:bg-neutral-900',
         'rounded-md',
-        'aspect-17/12 sm:aspect-16/9 object-cover',
-        'animate-fade-in',
+        'aspect-17/12 sm:aspect-16/9',
       ]}
     />
   )}
 
   <div class:list={['w-full', 'flex flex-col', 'px-1 py-0.5']}>
     <section class:list={['w-full', 'pb-0.5', 'flex items-baseline gap-3']}>
-      <h2 class:list={['m-0', 'font-bold leading-[1.5] text-lg']}>
+      <h2 class:list={['m-0', 'font-bold leading-normal text-lg text-pretty']}>
         {article.name}
       </h2>
       {article.subtitle && (
         <span
           class:list={[
-            'font-medium leading-[1.5] text-base text-neutral-500 dark:text-neutral-400',
+            'font-medium leading-normal text-base',
+            'text-neutral-500 dark:text-neutral-400',
             'truncate',
           ]}
         >
@@ -62,7 +51,7 @@ const { article, path = 'articles' } = Astro.props
       class:list={[
         'w-full',
         'm-0',
-        'text-sm text-justify leading-[1.625]',
+        'text-sm text-justify leading-relaxed',
         'truncate',
       ]}
     >
@@ -71,18 +60,26 @@ const { article, path = 'articles' } = Astro.props
 
     <section
       class:list={[
-        'w-full',
+        'w-full min-w-0',
         'pt-0.5',
         'flex items-center gap-3',
-        'text-sm truncate text-neutral-500 dark:text-neutral-400 leading-[1.625]',
+        'text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed',
       ]}
     >
-      <time>{dayjs(article.date.created).format('YYYY 年 MM 月 DD 日')}</time>
+      <time
+        datetime={dayjs(article.date.created).format('YYYY-MM-DD')}
+        class:list={['min-w-0 truncate']}
+      >
+        {dayjs(article.date.created).format('YYYY 年 MM 月 DD 日')}
+      </time>
       <Spacer />
       <Icon
-        aria-label="查看详情"
+        aria-hidden="true"
         name="ri:arrow-right-line"
-        class:list={['w-4 h-4', 'group-hover:rotate-45 transition-transform']}
+        class:list={[
+          'w-4 h-4 shrink-0',
+          'group-hover:rotate-45 transition-transform',
+        ]}
       />
     </section>
   </div>
