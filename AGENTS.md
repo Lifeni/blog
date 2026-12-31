@@ -16,10 +16,10 @@
 
 ## 技术栈约定
 
-- 使用 Astro 组件（`.astro`）为主，React（`.tsx`）仅在必要时使用
+- 使用 Astro 组件（`.astro`），不引入 React（`.tsx`）
 - 使用 `dayjs` 处理所有日期，统一从 `@libs/dayjs` 导入（已配置中文 locale 与 relativeTime 插件），格式化为中文 `YYYY 年 MM 月 DD 日`
 - 图标统一使用 `astro-icon` + Remix Icon（`ri:` 前缀）
-- 图片使用 `astro:assets` 的 `Image` 组件
+- 图片使用 `astro:assets`：正文与卡片经 `ui/Image.astro` 封装，时刻详情与二维码直接用 `astro:assets` 的 `Image`
 - 样式覆盖使用 Tailwind v4 的 `@reference "tailwindcss"` + `@apply`
 
 ---
@@ -59,7 +59,7 @@ export const groupArticlesByYear = (
     .map(([year, articles]) => ({
       year: parseInt(year),
       articles: articles.sort(
-        (a, b) => b.date.created.getTime() - a.date.created.getTime(),
+        (a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix(),
       ),
     }))
     .sort((a, b) => b.year - a.year)
@@ -101,7 +101,7 @@ export const groupArticlesByYear = (
 ```
 1. 本地模块（@components / @libs 别名）— 按字母顺序
 2. Astro 内建模块（astro:content / astro:assets / astro:transitions）
-3. 第三方库（dayjs 经 `@libs/dayjs` 包装、medium-zoom 等）
+3. 第三方库（如 `astro-icon`、`medium-zoom`）
 4. 类型导入（用 import type 标注）
 5. 副作用导入（如 CSS）
 ```
@@ -113,9 +113,9 @@ import Divider from '@components/ui/Divider.astro'
 import Spacer from '@components/ui/Spacer.astro'
 import dayjs from '@libs/dayjs'
 import { getCollection, render } from 'astro:content'
-import type { MarkdownHeading } from 'astro'
 import { Icon } from 'astro-icon/components'
-import type { Article } from 'src/content'
+import type { MarkdownHeading } from 'astro'
+import type { Article } from '@src/content'
 ```
 
 ---
@@ -163,7 +163,7 @@ const { orientation = 'horizontal', class: className } = Astro.props
 
 ### 3. class:list 合并模式
 
-所有组件接受 `class` 属性，并在 `class:list` 数组**末尾**拼接：
+对外接受样式的组件通过 `class` 属性透传，并在 `class:list` 数组**末尾**拼接：
 
 ```astro
 <element
@@ -246,7 +246,7 @@ export const getReadingStats = (
 - **禁止**在组件中手写普通 CSS 类（除非是 `@reference` + `@apply` 的全局覆盖，或 Tailwind 无法表达的组件内规则，如 Popover 状态、伪元素、动态渐变）
 - 组件内规则放进组件 `<style>`，通过 `@reference "tailwindcss"` + `@apply` 复用 utility；需要传入 prop 时，只在单个容器上用 `style` 属性设置 CSS 自定义属性（如 `style={`--accent: ${color}`}`），禁止用 `style` 属性拼接整段样式
 - 自定义设计变量在 `src/components/layout/Root.astro` 的 `@theme` 中定义
-- Markdown 正文排版统一由 `src/libs/markdown.css` 承担（`[data-markdown] :where(...)` + `@apply`，落在 `components` 层），需要引入时用 `import '@libs/markdown.css'`，正文容器加 `data-markdown`；MDX 组件映射只保留特例（`h1` 换 `'template'` 隐藏、`a` 换 `Link`、`img` 换 `Image`、`table` 换 `Table`，wrapper 承担滚动与焦点）；`Image` 默认正文样式（`variant="content"`，medium-zoom），卡片封面传 `variant="cover"`
+- Markdown 正文排版统一由 `src/libs/markdown.css` 承担（`[data-markdown] :where(...)` + `@apply`，落在 `components` 层），需要引入时用 `import '@libs/markdown.css'`，正文容器加 `data-markdown`；MDX 组件映射只保留特例（`h1` 换 `'template'` 隐藏、`a` 换 `Link`、`img` 换 `Image`、`table` 换 `Table`，wrapper 承担滚动与焦点）；`Image` 默认正文样式（`variant="content"`，medium-zoom），卡片封面传 `variant="cover"`；正文首个非 `template` 子元素的 `margin-top` 由 `markdown.css` 归零
 
 ### 2. Tailwind 类习惯
 
@@ -334,7 +334,7 @@ src/
 - 通用 / 无业务含义 → `ui/`
 - 页面骨架 / 导航 → `layout/`（导航相关放 `layout/nav/`）
 - 文章、时刻、专题相关 → `notebook/`（主布局 `notebook/Layout.astro` 保持原路径；`notebook/widget/` 放正文内嵌组件与抽屉内组件，如 `BilibiliPlayer` / `SearchBar` / `WeChatQRCode`）
-- 独立应用子页面 → `app/`
+- 独立站点入口页（`/dev`、`/lab`、`/server`）→ `pages/` 下的 `dev.astro` / `lab.astro` / `server.astro` + `layout/NoticePage.astro`
 
 ---
 
