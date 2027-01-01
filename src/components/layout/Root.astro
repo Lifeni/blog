@@ -1,5 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions'
+import Analytics from '@vercel/analytics/astro'
+import SpeedInsights from '@vercel/speed-insights/astro'
 import '@fontsource-variable/fira-code'
 import '@fontsource-variable/inter'
 import '@libs/reset.css'
@@ -68,6 +70,8 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
       })
     </script>
     <ClientRouter />
+    <Analytics />
+    <SpeedInsights />
   </head>
   <body
     class:list={[
