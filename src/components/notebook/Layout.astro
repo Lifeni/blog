@@ -6,9 +6,7 @@ import NavDrawer from '@components/layout/nav/NavDrawer.astro'
 import NavLinkGroup from '@components/layout/nav/NavLinkGroup.astro'
 import SearchBar from '@components/notebook/widget/SearchBar.astro'
 import WeChatQRCode from '@components/notebook/widget/WeChatQRCode.astro'
-import Spacer from '@components/ui/Spacer.astro'
 import { apps, sites } from '@libs/configs'
-import 'medium-zoom/dist/style.css'
 
 interface Props {
   name?: string
@@ -57,13 +55,18 @@ const site = sites.main
         id="site-navigation"
         class:list={['w-72 max-w-[85vw] h-screen max-h-dvh']}
       >
-        <div class:list={['h-full', 'flex flex-col gap-4', 'px-4 py-4']}>
+        <div
+          class:list={[
+            'min-h-full shrink-0',
+            'flex flex-col gap-4',
+            'px-4 py-4',
+          ]}
+        >
           <SearchBar />
           {apps.map(link => (
             <NavLinkGroup name={link.name} items={link.items} />
           ))}
-          <Spacer />
-          <WeChatQRCode />
+          <WeChatQRCode class:list={['mt-auto']} />
         </div>
       </NavDrawer>
     </NavBar>
@@ -73,7 +76,7 @@ const site = sites.main
       class:list={[
         'w-full min-w-0',
         'flex flex-col items-center gap-4',
-        'px-4 pt-2 pb-4 sm:px-0 sm:py-4',
+        'px-4 pb-2 sm:px-0 sm:py-4',
         'sm:col-start-2 sm:row-start-1',
       ]}
     >
@@ -85,11 +88,7 @@ const site = sites.main
 </Root>
 
 <script>
-  import mediumZoom from 'medium-zoom/dist/pure'
+  import { initZoom } from '@libs/zoom'
 
-  document.addEventListener('astro:page-load', () => {
-    mediumZoom('.medium-zoom', {
-      background: 'rgba(0, 0, 0, 0.5)',
-    })
-  })
+  initZoom()
 </script>

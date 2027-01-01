@@ -19,6 +19,10 @@ html.js [data-image][data-loaded]::after {
   opacity: 0;
 }
 
+html.js [data-image][data-loaded] {
+  background-image: none;
+}
+
 :root {
   --astro-code-foreground: var(--color-neutral-700);
   --astro-code-background: var(--color-neutral-100);
@@ -47,11 +51,6 @@ html.js [data-image][data-loaded]::after {
   }
 }
 
-.medium-zoom-overlay,
-.medium-zoom-image--opened {
-  z-index: 999;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -62,6 +61,14 @@ html.js [data-image][data-loaded]::after {
     transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  *::details-content {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
   }
 
   *::backdrop,

@@ -15,7 +15,7 @@ const sizes =
   '(min-width: 720px) 248px, (min-width: 640px) calc(50vw - 7rem), calc(50vw - 3.5rem)'
 ---
 
-<Card href={`/stories/${story.id}`} class:list={['p-4']}>
+<Card href={`/stories/${story.id}`} class:list={['p-3 sm:p-4']}>
   {story.cover && (
     <Image
       src={story.cover.path}

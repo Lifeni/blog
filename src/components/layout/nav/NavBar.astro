@@ -1,4 +1,5 @@
 ---
+import Tooltip from '@components/ui/Tooltip.astro'
 import { pages, up } from '@libs/configs'
 import { linkProps } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
@@ -52,10 +53,8 @@ const toneClass = (active?: boolean) =>
         'hover:text-neutral-500 dark:hover:text-neutral-300',
       ]
 
-const tooltipClass = [
-  'pointer-events-none absolute z-50',
-  'left-1/2 top-full mt-2 -translate-x-1/2',
-  ...(position === 'left'
+const tooltipClass = (
+  position === 'left'
     ? [
         'sm:left-full sm:top-1/2 sm:mt-0',
         'sm:ml-2 sm:translate-x-0 sm:-translate-y-1/2',
@@ -63,15 +62,8 @@ const tooltipClass = [
     : [
         'sm:left-auto sm:right-full sm:top-1/2 sm:mt-0',
         'sm:mr-2 sm:translate-x-0 sm:-translate-y-1/2',
-      ]),
-  'px-3 py-1.5 rounded-full',
-  'text-sm font-medium whitespace-nowrap',
-  'bg-black/85 text-white',
-  'shadow-lg',
-  'opacity-0 scale-95 transition-all duration-150',
-  'group-hover:opacity-100 group-hover:scale-100',
-  'group-focus-visible:opacity-100 group-focus-visible:scale-100',
-]
+      ]
+).join(' ')
 
 const items: NavItem[] =
   position === 'right'
@@ -170,9 +162,9 @@ const items: NavItem[] =
         >
           {item.name}
         </span>
-        <span aria-hidden="true" class:list={tooltipClass}>
+        <Tooltip show="hover" class={tooltipClass}>
           {item.name}
-        </span>
+        </Tooltip>
       </Element>
     )
   })}

@@ -101,7 +101,7 @@ export const groupArticlesByYear = (
 ```
 1. 本地模块（@components / @libs 别名）— 按字母顺序
 2. Astro 内建模块（astro:content / astro:assets / astro:transitions）
-3. 第三方库（如 `astro-icon`、`medium-zoom`）
+3. 第三方库（如 `astro-icon`）
 4. 类型导入（用 import type 标注）
 5. 副作用导入（如 CSS）
 ```
@@ -246,7 +246,7 @@ export const getReadingStats = (
 - **禁止**在组件中手写普通 CSS 类（除非是 `@reference` + `@apply` 的全局覆盖，或 Tailwind 无法表达的组件内规则，如 Popover 状态、伪元素、动态渐变）
 - 组件内规则放进组件 `<style>`，通过 `@reference "tailwindcss"` + `@apply` 复用 utility；需要传入 prop 时，只在单个容器上用 `style` 属性设置 CSS 自定义属性（如 `style={`--accent: ${color}`}`），禁止用 `style` 属性拼接整段样式
 - 自定义设计变量在 `src/components/layout/Root.astro` 的 `@theme` 中定义
-- Markdown 正文排版统一由 `src/libs/markdown.css` 承担（`[data-markdown] :where(...)` + `@apply`，落在 `components` 层），需要引入时用 `import '@libs/markdown.css'`，正文容器加 `data-markdown`；MDX 组件映射只保留特例（`h1` 换 `'template'` 隐藏、`a` 换 `Link`、`img` 换 `Image`、`table` 换 `Table`，wrapper 承担滚动与焦点）；`Image` 默认正文样式（`variant="content"`，medium-zoom），卡片封面传 `variant="cover"`；正文首个非 `template` 子元素的 `margin-top` 由 `markdown.css` 归零
+- Markdown 正文排版统一由 `src/libs/markdown.css` 承担（`[data-markdown] :where(...)` + `@apply`，落在 `components` 层），需要引入时用 `import '@libs/markdown.css'`，正文容器加 `data-markdown`；MDX 组件映射只保留特例（`h1` 换 `'template'` 隐藏、`a` 换 `Link`、`img` 换 `Image`、`table` 换 `Table`，wrapper 承担滚动与焦点）；`Image` 默认正文样式（`variant="content"`，点击放大），卡片封面传 `variant="cover"`；正文首个非 `template` 子元素的 `margin-top` 由 `markdown.css` 归零
 
 ### 2. Tailwind 类习惯
 
@@ -323,7 +323,7 @@ src/
 ├── components/
 │   ├── layout/      # 布局组件（Root / Footer / NoticePage）/ nav（NavBar / NavDrawer / NavLinkGroup）
 │   ├── notebook/    # 博客业务组件（Layout / article / story / moment / widget）
-│   └── ui/          # 基础 UI 组件（Card / Divider / Image / Link / Spacer / Table）
+│   └── ui/          # 基础 UI 组件（Card / Divider / Image / Link / Spacer / Table / Tooltip）
 ├── content/         # MDX 内容（按年份 / 分类组织）
 ├── libs/            # 工具函数与配置数据
 └── pages/           # 页面路由（.astro + .ts 混合）

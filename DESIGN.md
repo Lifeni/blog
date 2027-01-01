@@ -13,7 +13,7 @@
 4. **中文排版优先**：正文两端对齐、行高宽松、日期 `YYYY 年 MM 月 DD 日`、数字 `tabular-nums`。
 5. **动效轻微**：淡入、悬浮阴影与抽屉滑入，不做弹跳。
 6. **系统深色**：暗色模式跟随 `prefers-color-scheme`，不提供手动切换。
-7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；脚本仅保留图片加载状态切换、medium-zoom 与 Astro `ClientRouter`（路由过渡）。
+7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；脚本仅保留图片加载状态切换、图片放大与 Astro `ClientRouter`（路由过渡）。
 
 ---
 
@@ -119,7 +119,7 @@ MDX 组件映射只保留特例（`markdownReset`），其中 `h1` 直接映射�
 | 组件    | 职责                                                                                                                                          |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Link`  | 链接（variant `blue` / `neutral`），外链走 `linkProps`，`focus-ring`                                                                          |
-| `Image` | 正文图片默认 `variant="content"`（medium-zoom）；卡片封面传 `variant="cover"`（渐显、`object-cover`）；懒加载 + `full-width`                  |
+| `Image` | 正文图片默认 `variant="content"`（点击放大）；卡片封面传 `variant="cover"`（渐显、`object-cover`）；懒加载 + `full-width`                     |
 | `Table` | 外层 wrapper：`role="group"` + `aria-label="表格"` + `tabindex="0"` + `focus-ring`，负责横向滚动与键盘聚焦，无圆角；内部 `table` 保留表格语义 |
 
 ---
@@ -134,7 +134,6 @@ Root（html 元信息）
 │   │   Esc / 点击遮罩自动关闭，零 JS）
 │   │   ├── SearchBar
 │   │   ├── NavLinkGroup × 3
-│   │   ├── Spacer
 │   │   └── WeChatQRCode
 │   └── 页面导航（aria-current 标记激活态）
 ├── NavBar（position="right"）：桌面右侧 sticky 竖栏，底部「回到顶部」锚点链接（`#up`）
@@ -145,20 +144,23 @@ Root（html 元信息）
 - 桌面断点 `sm:` 起为三列 Grid：左侧 `4.5rem` 导航栏 + 中间内容 + 右侧 `4.5rem` 工具栏，保持内容居中。
 - 桌面端右侧竖栏底部提供「回到顶部」按钮，使用原生锚点 `#up` 配合 `scroll-smooth`，不依赖 JS。
 - 主区域至少一屏高，footer 紧随其后（位于首屏下方，滚动可见）。
-- 列表页节奏：卡片 `gap-4`；时刻列表移动端两列瀑布流、`lg:` 三列、`xl:` 四列；专题列表移动端与桌面均为两列 Grid；首页文章与存档按年列表单列。
+- 移动端主导航上下留白为 `12px`，`main` 顶部不额外加间距，使导航与首张卡片间距同为 `12px`。
+- 列表页节奏：卡片间距移动端 `12px`（`gap-3`）、`sm:` 起 `16px`（`gap-4`）；时刻列表移动端两列瀑布流、`lg:` 三列、`xl:` 四列；时刻详情页「同年时刻」按列表容器宽度做单一断点：容器宽度足以让两张最宽的固定高度缩略图并排（两图宽度加 Gap）时为横向流式缩略图，不足时切换为两列瀑布流（`sm:` 起限制列表最大宽度与顶部整个卡片宽度一致，即照片加左右卡片内边距，两列图片加 Gap 等于卡片宽度），保证桌面端不出现单列；专题列表移动端与桌面均为两列 Grid；首页文章与存档按年列表单列。
+- 卡片内边距：文章 / 专题卡片移动端 `p-3`、`sm:` 起 `p-4`；时刻详情卡片 `px-4 pt-4 pb-3`。
 
 ### 共性组件规格
 
-| 组件                 | 规格                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `Card`               | 白 / `neutral-850`，`rounded-2xl`，可点击时 hover `shadow-2xl/10`，`focus-ring`，可传 `label` 作为 `aria-label`                 |
-| `Image`              | 懒加载 + `full-width`；默认 `variant="content"`（medium-zoom），卡片封面传 `variant="cover"`（渐显、`object-cover`）            |
-| `Link`               | 胶囊 / 链接基础件；外链走 `linkProps`，`focus-ring`                                                                             |
-| `NavBar`             | 左主导航（抽屉触发按钮 + 导航项 + `aria-current` 激活态）与右回到顶部工具栏；图标 + `sr-only` 文字，`focus-ring`                |
-| `NavDrawer`          | 原生 Popover 抽屉，`id` 为面板锚点，零 JS                                                                                       |
-| `Footer`             | 备案 / CDN 链接，胶囊 hover                                                                                                     |
-| `NoticePage`         | 整页 Root 包装；居中 mono 大字 + 标题，可选 `warning` 渲染底部黑与默认黄 `#F8D800` 斜纹施工条（子站入口页使用，404 / 500 不传） |
-| `Divider` / `Spacer` | 横竖分隔 / 弹性撑开                                                                                                             |
+| 组件                 | 规格                                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Card`               | 白 / `neutral-850`，`rounded-2xl`，可点击时 hover `shadow-2xl/10`，`focus-ring`，可传 `label` 作为 `aria-label`                                      |
+| `Image`              | 懒加载 + `full-width`；默认 `variant="content"`（点击放大），卡片封面传 `variant="cover"`（渐显、`object-cover`）                                    |
+| `Link`               | 胶囊 / 链接基础件；外链走 `linkProps`，`focus-ring`                                                                                                  |
+| `NavBar`             | 左主导航（抽屉触发按钮 + 导航项 + `aria-current` 激活态）与右回到顶部工具栏；图标 + `sr-only` 文字，`focus-ring`                                     |
+| `NavDrawer`          | 原生 Popover 抽屉，`id` 为面板锚点，零 JS                                                                                                            |
+| `Footer`             | 备案 / CDN 链接，胶囊 hover                                                                                                                          |
+| `NoticePage`         | 整页 Root 包装；居中 mono 大字 + 标题，可选 `warning` 渲染底部黑与默认黄 `#F8D800` 斜纹施工条（子站入口页使用，404 / 500 不传）                      |
+| `Tooltip`            | 黑色半透明胶囊提示（`bg-black/85` + 白字 + `shadow-lg`）；`show` 控制触发方式（`hover` / `focus`），`place` 控制位置（`top` / `bottom` / `overlay`） |
+| `Divider` / `Spacer` | 横竖分隔 / 弹性撑开                                                                                                                                  |
 
 ### 圆角 / 阴影
 
@@ -170,12 +172,13 @@ Root（html 元信息）
 | `rounded-4xl`  | 手机端全幅卡片（`ArticleContent`、`MomentPhoto`），`sm:` 起 `rounded-2xl`                                          |
 | `rounded-2xl`  | 常规卡片（`Card`、`ArticleCard`、`StoryCard`、`MomentCard`、`ArchiveYearCard`）、抽屉右侧、手机端正文图片与 iframe |
 | `rounded-xl`   | `sm:` 及以上正文图片与 iframe（`markdown.css`）                                                                    |
-| `rounded-lg`   | 代码块、视频                                                                                                       |
-| `rounded-md`   | 行内代码、搜索框、提示条、卡片封面图、抽屉宫格悬停底、跳转链                                                       |
+| `rounded-lg`   | 代码块、视频、搜索框、二维码                                                                                       |
+| `rounded-md`   | 行内代码、提示条、卡片封面图、抽屉宫格悬停底、跳转链                                                               |
 
 - 卡片封面统一由 `ui/Image.astro` 的 `variant="cover"` 渲染（懒加载、`full-width`、渐显），尺寸与圆角由调用方传入。
 - 卡片内封面图（`ArticleCard` / `StoryCard`）统一 `rounded-md`。
 - 时刻详情照片及翻面遮罩：手机端 `rounded-2xl`，`sm:` 起 `rounded-md`。
+- 时刻详情照片右下角翻转按钮为 `bg-black/85` 圆形图标，悬停时展开为带文字的胶囊；移动端拍摄设备与 AI 说明合并为单个按钮，图标按是否 AI 优化在 `camera-fill` / `camera-ai-fill` 间切换，沿用初始透明按钮样式（`neutral-500` / `neutral-400`，hover 底色 `neutral-200` / `neutral-800`，40px 触控区、图标 18px），点击以纯 CSS tooltip 显示说明。
 - 阴影集中在悬浮卡片、抽屉与浮层，透明度压低。
 
 ---
@@ -193,11 +196,11 @@ Root（html 元信息）
 - 焦点环全站统一 utility（见五）；Markdown 生成的 `pre.astro-code`、`summary`、`iframe` 由 `markdown.css` 补齐同款焦点环。
 - 跳转链「跳到正文」指向 `#main`，常态 `sr-only`，键盘聚焦后固定显示在左上角，使用 `neutral-950` / `neutral-100` 文字并共享 `focus-ring`。
 - 图标按钮使用 `sr-only` 文本或 `aria-label` / `title` 提供可访问名称；纯装饰图标 `aria-hidden="true"`；列表页补 `sr-only` 的 `<h1>`；可折叠分组 `<summary>` 以可见名称 + `sr-only` 数量补充作为可访问名称，不使用与可见文本不一致的 `aria-label`。
-- 交互状态：列表页用 `aria-current="page"`、详情页所属分区用 `aria-current="true"`；抽屉触发器 `popovertarget` + `aria-controls`；照片翻转用 `<label for>` + `sr-only` checkbox（纯 CSS）。
+- 交互状态：列表页用 `aria-current="page"`、详情页所属分区用 `aria-current="true"`；抽屉触发器 `popovertarget` + `aria-controls`；照片翻转用 `<label for>` + `sr-only` checkbox（纯 CSS）；移动端拍摄设备 / AI 说明用可聚焦按钮 + `group-focus-within` tooltip（纯 CSS，失焦自动关闭）。
 - 颜色对比：正文与次要文字按第三节取值；正文链接带下划线，不只靠颜色区分；行内代码固定 `neutral-950` / `neutral-100`。
 - 日期一律 `<time datetime="YYYY-MM-DD">`。
 - 横向滚动区可键盘聚焦（`tabindex="0"` + `focus-ring`）；表格 wrapper 用 `role="group"` 而非 landmark，避免同页多张表格产生重复 region 名称。
 - 外链统一 `target="_blank" rel="nofollow noopener noreferrer"`（`linkProps`）。
-- 主要触控目标（导航项、翻转按钮等）≥ 40px。
-- 减少动画：`reset.css` 在 `prefers-reduced-motion: reduce` 下将 `*`、伪元素、`*::backdrop` 与 `::view-transition-*` 的动画/过渡压到 `0.01ms`、延迟归零，并把 `scroll-behavior` 改回 `auto`；medium-zoom 自身也提供 reduced-motion 样式。原生 Popover 抽屉仍可即时开合，View Transitions 不播放过渡。
-- 已知限制：原生 Popover 抽屉为非模态（不锁焦点、无抽屉内关闭按钮，依赖 Esc / 点击遮罩关闭）；medium-zoom 放大为指针增强操作，键盘无法触发；未激活导航图标、归档状态图标，以及次要灰阶文字（页脚链接、副标题与日期、提示文字、搜索占位、NoticePage 标题、抽屉数量标签、代码注释）按视觉设定采用较轻灰阶，对比度低于 WCAG AA 建议值。
+- 主要触控目标（导航项、翻转按钮、移动端元数据图标等）≥ 40px。
+- 减少动画：`reset.css` 在 `prefers-reduced-motion: reduce` 下将 `*`、伪元素、`*::details-content`、`*::backdrop` 与 `::view-transition-*` 的动画/过渡压到 `0.01ms`、延迟归零，并把 `scroll-behavior` 改回 `auto`。原生 Popover 抽屉仍可即时开合，导航分组折叠、View Transitions 与图片放大不播放过渡。
+- 已知限制：原生 Popover 抽屉为非模态（不锁焦点、无抽屉内关闭按钮，依赖 Esc / 点击遮罩关闭）；图片放大为指针增强操作，键盘无法触发打开（Esc 可关闭）；未激活导航图标、归档状态图标，以及次要灰阶文字（页脚链接、副标题与日期、提示文字、搜索占位、NoticePage 标题、抽屉数量标签、代码注释）按视觉设定采用较轻灰阶，对比度低于 WCAG AA 建议值。

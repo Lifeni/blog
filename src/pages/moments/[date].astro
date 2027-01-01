@@ -40,6 +40,54 @@ const yearMoments = moments
   )
   .sort((a, b) => dayjs(a.date).unix() - dayjs(b.date).unix())
 const hasMore = yearMoments.length > 0
+
+const cover = moment.data.path
+const aspect = cover.width / cover.height
+const isLandscape = aspect > 1
+const cardOuterWidth = isLandscape
+  ? `calc((100dvh - 172px) * ${aspect.toFixed(4)} + 2rem)`
+  : '36rem'
+const columnCardWidth = isLandscape
+  ? `calc((100dvh - 172px) * ${aspect.toFixed(4)} / 2 + 0.5rem)`
+  : '17.5rem'
+const thumbHeight = 288
+const thumbGap = 16
+const thumbWidths = yearMoments
+  .map(item => (thumbHeight * item.path.width) / item.path.height)
+  .sort((a, b) => b - a)
+const widestThumb = thumbWidths[0] ?? 0
+const secondWidestThumb = thumbWidths[1] ?? widestThumb
+const yearListBreakpoint = Math.ceil(widestThumb + secondWidestThumb + thumbGap)
+const yearListViewportBreakpoint = Math.max(640, yearListBreakpoint + 160)
+const yearMomentSizes = (width: number, height: number): string => {
+  const thumbWidth = Math.round((thumbHeight * width) / height)
+  return `(min-width: ${yearListViewportBreakpoint}px) ${thumbWidth}px, (min-width: 640px) min(calc(50vw - 5.5rem), ${columnCardWidth}), calc(50vw - 1.375rem)`
+}
+const yearListStyle = `section[data-year-region] {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  @container (min-width: ${yearListBreakpoint}px) {
+    ul[data-year-list] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    ul[data-year-list] > li {
+      width: fit-content;
+      margin-bottom: 0;
+    }
+
+    ul[data-year-list] [data-image] {
+      width: calc(18rem * var(--ratio));
+      height: 18rem;
+    }
+  }
+}`
 ---
 
 <Layout
@@ -47,10 +95,14 @@ const hasMore = yearMoments.length > 0
   description={`${moment.data.name}，${moment.data.location}`}
 >
   <h1 class="sr-only">{moment.data.name}</h1>
+  <style is:inline set:html={yearListStyle}></style>
   <MomentPhoto {...moment.data} flip={hasBody}>
     <Content />
   </MomentPhoto>
-  <section class:list={['w-full', 'mx-auto px-0', 'flex flex-col gap-4']}>
+  <section
+    data-year-region
+    class:list={['w-full', 'mx-auto px-0', 'flex flex-col gap-4']}
+  >
     <div
       class:list={[
         'flex flex-col justify-center items-center gap-1',
@@ -73,22 +125,30 @@ const hasMore = yearMoments.length > 0
     {hasMore && (
       <ul
         aria-label="同年时刻"
+        data-year-list
+        style={`--moment-width: ${cardOuterWidth}`}
         class:list={[
-          'w-full max-w-full',
+          'w-full',
+          'sm:max-w-[min(100%,var(--moment-width))]',
           'mx-auto my-0 p-0',
-          'flex flex-wrap items-center justify-center gap-4',
+          'columns-2 gap-3 sm:gap-4',
           'list-none',
         ]}
       >
         {yearMoments.map(item => (
-          <li class:list={['w-full sm:w-fit shrink-0', 'list-none']}>
+          <li
+            class:list={[
+              'w-full mb-3 sm:mb-4 break-inside-avoid',
+              'list-none shrink-0',
+            ]}
+          >
             <MomentCard
               href={`/moments/${dayjs(item.date).format('YYYY-MM-DD')}`}
               cover={item.path}
               name={item.name}
               date={dayjs(item.date).format('YYYY 年 MM 月 DD 日')}
               datetime={dayjs(item.date).format('YYYY-MM-DD')}
-              variant="thumb"
+              sizes={yearMomentSizes(item.path.width, item.path.height)}
             />
           </li>
         ))}

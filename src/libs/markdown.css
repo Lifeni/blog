@@ -76,11 +76,13 @@
 
   [data-markdown] :where(.astro-code) {
     @apply mx-0 my-4 p-4 rounded-lg;
+    @apply font-mono;
     @apply bg-neutral-100 dark:bg-neutral-900;
   }
 
   [data-markdown] :where(.astro-code) :where(code) {
     @apply p-0 flex flex-col leading-[1.75] whitespace-pre;
+    @apply font-mono;
   }
 
   [data-markdown] :where(table) {

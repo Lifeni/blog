@@ -1,6 +1,12 @@
 ---
 import WeChat from '@assets/wechat.svg'
 import { Image } from 'astro:assets'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
 ---
 
 <Image
@@ -13,8 +19,9 @@ import { Image } from 'astro:assets'
     'w-full h-auto',
     'text-sm text-neutral-100 dark:text-neutral-900 leading-12',
     'bg-neutral-100 dark:bg-neutral-900',
-    'rounded-md',
+    'rounded-lg',
     'shadow-lg',
     'animate-fade-in',
+    className,
   ]}
 />

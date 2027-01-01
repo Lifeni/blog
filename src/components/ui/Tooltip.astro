@@ -1,0 +1,39 @@
+---
+interface Props {
+  show?: 'hover' | 'focus'
+  place?: 'top' | 'bottom' | 'overlay'
+  class?: string
+}
+
+const { show = 'hover', place = 'bottom', class: className } = Astro.props
+
+const showClass = {
+  hover: [
+    'group-hover:opacity-100 group-hover:scale-100',
+    'group-focus-visible:opacity-100 group-focus-visible:scale-100',
+  ],
+  focus: ['group-focus-within:opacity-100 group-focus-within:scale-100'],
+}[show]
+
+const placeClass = {
+  top: ['bottom-full left-1/2', 'mb-2 -translate-x-1/2'],
+  bottom: ['top-full left-1/2', 'mt-2 -translate-x-1/2'],
+  overlay: ['right-0 top-1/2', '-translate-y-1/2'],
+}[place]
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute z-50',
+    ...placeClass,
+    'px-3 py-1.5 rounded-full',
+    'text-sm font-medium whitespace-nowrap',
+    'bg-black/85 text-white shadow-lg',
+    'opacity-0 scale-95 transition-all duration-150',
+    ...showClass,
+    className,
+  ]}
+>
+  <slot />
+</span>

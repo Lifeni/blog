@@ -13,11 +13,18 @@ const allMoments = await getMoments()
     class:list={[
       'w-full max-w-480',
       'mx-auto my-0 p-0',
-      'columns-2 lg:columns-3 xl:columns-4',
+      'columns-2 gap-3 sm:gap-4 lg:columns-3 xl:columns-4',
     ]}
   >
     {allMoments.map((moment, index) => (
-      <li class:list={['w-full', 'mb-4', 'list-none', 'break-inside-avoid']}>
+      <li
+        class:list={[
+          'w-full',
+          'mb-3 sm:mb-4',
+          'list-none',
+          'break-inside-avoid',
+        ]}
+      >
         <MomentCard
           href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
           cover={moment.path}

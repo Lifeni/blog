@@ -8,12 +8,12 @@ const createPlaceholder = async (
 ): Promise<string | undefined> => {
   try {
     const buffer = await sharp(fsPath)
-      .resize({ width: 64 })
-      .blur(3)
-      .webp({ quality: 65 })
+      .resize({ width: 160 })
+      .blur(7)
+      .avif({ quality: 60 })
       .toBuffer()
 
-    return `data:image/webp;base64,${buffer.toString('base64')}`
+    return `data:image/avif;base64,${buffer.toString('base64')}`
   } catch {
     return undefined
   }

@@ -1,10 +1,11 @@
 ---
 import Divider from '@components/ui/Divider.astro'
+import Tooltip from '@components/ui/Tooltip.astro'
 import dayjs from '@libs/dayjs'
 import { getImagePlaceholder } from '@libs/image'
-import type { Moment } from '@src/content'
-import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
+import { Icon } from 'astro-icon/components'
+import type { Moment } from '@src/content'
 
 interface Props extends Moment {
   flip?: boolean
@@ -21,6 +22,8 @@ const {
 } = Astro.props
 
 const imageLabel = ai ? `${name}，AI 优化` : name
+const metaLabel = ai ? `由 ${camera} 拍摄，经 AI 优化` : `由 ${camera} 拍摄`
+const metaIcon = ai ? 'ri:camera-ai-fill' : 'ri:camera-fill'
 
 const flipId = 'moment-flip'
 const isLandscape = path.width > path.height
@@ -29,6 +32,16 @@ const placeholder = await getImagePlaceholder(path)
 const placeholderClass = placeholder
   ? ['[background-image:var(--placeholder)]', 'bg-cover bg-center bg-no-repeat']
   : []
+
+const metaTriggerClass = [
+  'inline-flex items-center justify-center shrink-0',
+  'w-10 h-10 rounded-full',
+  'border-none bg-transparent',
+  'text-neutral-500 dark:text-neutral-400',
+  'hover:bg-neutral-200 dark:hover:bg-neutral-800',
+  'hover:text-neutral-950 dark:hover:text-neutral-100',
+  'cursor-pointer transition-all focus-ring',
+]
 
 const aspect = path.width / path.height
 const sizes = isLandscape
@@ -88,7 +101,7 @@ const sizes = isLandscape
           quality={70}
           data-fade
           class:list={[
-            'medium-zoom',
+            'image-zoom',
             'block mx-auto',
             'w-full h-auto',
             'rounded-2xl sm:rounded-md',
@@ -110,7 +123,7 @@ const sizes = isLandscape
               'invisible opacity-0 pointer-events-none',
               'peer-checked:visible peer-checked:opacity-100',
               'peer-checked:pointer-events-auto',
-              'transition-opacity duration-300',
+              'transition-[opacity,visibility] duration-300',
             ]}
           >
             <div
@@ -122,14 +135,45 @@ const sizes = isLandscape
             </div>
           </div>
         )}
+        {flip && (
+          <label
+            for={flipId}
+            class:list={[
+              'group absolute right-2 bottom-2 sm:right-3 sm:bottom-3 z-10',
+              'inline-flex items-center justify-center',
+              'h-10 px-3 rounded-full',
+              'bg-black/85 text-white shadow-lg',
+              'hover:bg-black',
+              'cursor-pointer transition-all',
+            ]}
+          >
+            <Icon
+              aria-hidden="true"
+              name="ri:loop-right-line"
+              class:list={['w-4 h-4 shrink-0']}
+            />
+            <span
+              aria-hidden="true"
+              class:list={[
+                'max-w-0 opacity-0 overflow-hidden',
+                'whitespace-nowrap text-sm font-medium',
+                'transition-all duration-200',
+                'group-hover:ml-1.5 group-hover:max-w-24 group-hover:opacity-100',
+              ]}
+            >
+              翻转照片
+            </span>
+            <span class:list={['sr-only']}>翻转照片</span>
+          </label>
+        )}
       </div>
     </div>
     <section
       class:list={[
         'w-full',
-        'px-2 sm:py-1',
+        'px-2 py-1',
         'flex items-center justify-between gap-x-3',
-        'text-sm truncate text-neutral-500 dark:text-neutral-400',
+        'text-sm text-neutral-500 dark:text-neutral-400',
       ]}
     >
       <div class:list={['flex min-w-0 items-center gap-x-3']}>
@@ -148,28 +192,21 @@ const sizes = isLandscape
           由 <span class:list={['font-bold']}>{camera}</span> 拍摄
           {ai && '，经 AI 优化'}
         </div>
-        {flip && (
-          <label
-            for={flipId}
-            title="翻转照片"
-            class:list={[
-              'inline-flex items-center justify-center shrink-0',
-              '-mr-2 sm:-mr-1',
-              'w-10 h-10 sm:w-7 sm:h-7 rounded-full',
-              'text-neutral-500 dark:text-neutral-400',
-              'hover:bg-neutral-200 dark:hover:bg-neutral-800',
-              'hover:text-neutral-950 dark:hover:text-neutral-100',
-              'cursor-pointer transition-all',
-            ]}
-          >
-            <Icon
-              aria-hidden="true"
-              name="ri:loop-right-line"
-              class:list={['w-4 h-4']}
-            />
-            <span class:list={['sr-only']}>翻转照片</span>
-          </label>
-        )}
+        <div class:list={['flex sm:hidden items-center']}>
+          <div class:list={['group relative -my-2.5']}>
+            <button type="button" class:list={metaTriggerClass}>
+              <Icon
+                aria-hidden="true"
+                name={metaIcon}
+                class:list={['w-4.5 h-4.5']}
+              />
+              <span class:list={['sr-only']}>{metaLabel}</span>
+            </button>
+            <Tooltip show="focus" place="overlay">
+              {metaLabel}
+            </Tooltip>
+          </div>
+        </div>
       </div>
     </section>
   </article>
