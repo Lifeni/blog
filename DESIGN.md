@@ -13,7 +13,7 @@
 4. **中文排版优先**：正文两端对齐、行高宽松、日期 `YYYY 年 MM 月 DD 日`、数字 `tabular-nums`。
 5. **动效轻微**：淡入、悬浮阴影与抽屉滑入，不做弹跳。
 6. **系统深色**：暗色模式跟随 `prefers-color-scheme`，不提供手动切换。
-7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；业务脚本仅剩 medium-zoom 一段（路由过渡由 Astro `ClientRouter` 提供）。
+7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；脚本仅保留图片加载状态切换、medium-zoom 与 Astro `ClientRouter`（路由过渡）。
 
 ---
 
@@ -41,28 +41,31 @@
 
 ### 中性色
 
-| Token                   | 亮色用途                           | 暗色用途                       |
-| ----------------------- | ---------------------------------- | ------------------------------ |
-| `neutral-100`           | 页面背景、代码块背景、悬停背景     | —                              |
-| `neutral-200`           | 悬停背景、图片占位、页脚背景（sm） | —                              |
-| `neutral-300`           | 未激活导航、引用边框               | —                              |
-| `neutral-500`           | 次要文字（元信息）                 | 未激活导航                     |
-| `neutral-850`（自定义） | —                                  | 卡片背景                       |
-| `neutral-900`           | —                                  | 页面背景、代码块背景、图片占位 |
-| `neutral-950`           | 正文                               | —                              |
+| Token                   | 亮色用途                                                                                          | 暗色用途                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `neutral-100`           | 页面背景、代码块背景、悬停背景                                                                    | —                              |
+| `neutral-200`           | 悬停背景、图片占位、页脚背景（sm）                                                                | —                              |
+| `neutral-300`           | 未激活导航图标、归档状态图标、引用边框、页脚悬停背景                                              | —                              |
+| `neutral-400`           | —                                                                                                 | 次要文字、代码注释             |
+| `neutral-500`           | 次要文字（副标题、日期等）、页脚链接、提示文字、搜索占位、NoticePage 标题、抽屉数量标签、代码注释 | 未激活导航图标、归档状态图标   |
+| `neutral-600`           | neutral Link hover（页脚 / 抽屉）                                                                 | —                              |
+| `neutral-850`（自定义） | —                                                                                                 | 卡片背景                       |
+| `neutral-900`           | —                                                                                                 | 页面背景、代码块背景、图片占位 |
+| `neutral-950`           | 正文                                                                                              | —                              |
 
-正文色 `neutral-950` / `neutral-100`；次要信息一律 `neutral-500` / `neutral-400`。
+正文色 `neutral-950` / `neutral-100`；次要信息原则上使用 `neutral-500` / 暗色 `neutral-400`，未激活导航与归档状态图标保持 `neutral-300` / 暗色 `neutral-500` 的轻量视觉。行内代码固定 `neutral-950` / `neutral-100`，不继承链接或引用颜色。
 
 ### 功能色
 
-| 角色         | 亮色                            | 暗色           |
-| ------------ | ------------------------------- | -------------- |
-| 焦点环       | `yellow-500`                    | `yellow-400`   |
-| 正文链接     | `indigo-500`                    | `indigo-400`   |
-| 提示横幅背景 | `yellow-300`                    | `yellow-400`   |
-| 施工条       | 黑色与默认黄 `#F8D800` 斜纹相间 | 同亮色         |
-| 代码高亮     | GitHub Light 系（`reset.css`）  | GitHub Dark 系 |
-| 图片放大背景 | `rgba(0, 0, 0, 0.5)`            | 同             |
+| 角色         | 亮色                            | 暗色                  |
+| ------------ | ------------------------------- | --------------------- |
+| 焦点环       | `yellow-500`                    | `yellow-400`          |
+| 正文链接     | `indigo-500` + 下划线           | `indigo-400` + 下划线 |
+| 提示横幅背景 | `yellow-300`                    | `yellow-400`          |
+| 悬浮提示底色 | 黑色半透明 `bg-black/85` + 白字 | 同亮色                |
+| 施工条       | 黑色与默认黄 `#F8D800` 斜纹相间 | 同亮色                |
+| 代码高亮     | GitHub Light 系（`reset.css`）  | GitHub Dark 系        |
+| 图片放大背景 | `rgba(0, 0, 0, 0.5)`            | 同                    |
 
 ---
 
@@ -101,7 +104,9 @@
 | `focus-within-ring` | `:focus-within`                     |
 | `peer-focus-ring`   | `.peer:focus-visible ~`（兄弟元素） |
 
-统一 `outline-4` `outline-offset-1`，颜色 `yellow-500` / 暗色 `yellow-400`。
+统一 `outline-4` `outline-offset-1`，颜色 `yellow-500` / 暗色 `yellow-400`；同时在 outline 与元素之间加 1px `neutral-950` 内衬（`box-shadow` 首层，保留元素原有 shadow），保证亮色黄色焦点环在浅背景上也有足够边界对比。
+
+`markdown.css` 是独立的 Tailwind 根，无法 `@apply` 上述自定义 utility；正文内由浏览器或 Astro 生成的 `.astro-code`、`summary`（`:focus-visible`）与 `iframe`（`:focus-within`）在 `markdown.css` 中以相同的 `outline` + 内衬规则补齐焦点环。
 
 ---
 
@@ -111,11 +116,11 @@
 
 MDX 组件映射只保留特例（`markdownReset`），其中 `h1` 直接映射为 `'template'` 隐藏（标题由文章头部渲染）：
 
-| 组件    | 职责                                                                                                                         |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `Link`  | 链接（variant `blue` / `neutral`），外链走 `linkProps`，`focus-ring`                                                         |
-| `Image` | 正文图片默认 `variant="content"`（medium-zoom）；卡片封面传 `variant="cover"`（渐显、`object-cover`）；懒加载 + `full-width` |
-| `Table` | 外层 wrapper：`role="region"` + `tabindex="0"` + `focus-ring`，负责横向滚动与键盘聚焦，无圆角；内部 `table` 保留表格语义     |
+| 组件    | 职责                                                                                                                                          |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Link`  | 链接（variant `blue` / `neutral`），外链走 `linkProps`，`focus-ring`                                                                          |
+| `Image` | 正文图片默认 `variant="content"`（medium-zoom）；卡片封面传 `variant="cover"`（渐显、`object-cover`）；懒加载 + `full-width`                  |
+| `Table` | 外层 wrapper：`role="group"` + `aria-label="表格"` + `tabindex="0"` + `focus-ring`，负责横向滚动与键盘聚焦，无圆角；内部 `table` 保留表格语义 |
 
 ---
 
@@ -132,11 +137,13 @@ Root（html 元信息）
 │   │   ├── Spacer
 │   │   └── WeChatQRCode
 │   └── 页面导航（aria-current 标记激活态）
+├── NavBar（position="right"）：桌面右侧 sticky 竖栏，底部「回到顶部」锚点链接（`#up`）
 ├── main #main（tabindex="-1"）
 └── Footer（`layout/Footer.astro`）：备案 / CDN 链接，胶囊 hover
 ```
 
-- 桌面断点 `sm:` 起为三列 Grid：左侧 `4.5rem` 导航栏 + 中间内容 + 右侧 `4.5rem` 等宽留白，保持内容居中。
+- 桌面断点 `sm:` 起为三列 Grid：左侧 `4.5rem` 导航栏 + 中间内容 + 右侧 `4.5rem` 工具栏，保持内容居中。
+- 桌面端右侧竖栏底部提供「回到顶部」按钮，使用原生锚点 `#up` 配合 `scroll-smooth`，不依赖 JS。
 - 主区域至少一屏高，footer 紧随其后（位于首屏下方，滚动可见）。
 - 列表页节奏：卡片 `gap-4`；时刻列表移动端两列瀑布流、`lg:` 三列、`xl:` 四列；专题列表移动端与桌面均为两列 Grid；首页文章与存档按年列表单列。
 
@@ -147,7 +154,7 @@ Root（html 元信息）
 | `Card`               | 白 / `neutral-850`，`rounded-2xl`，可点击时 hover `shadow-2xl/10`，`focus-ring`，可传 `label` 作为 `aria-label`                 |
 | `Image`              | 懒加载 + `full-width`；默认 `variant="content"`（medium-zoom），卡片封面传 `variant="cover"`（渐显、`object-cover`）            |
 | `Link`               | 胶囊 / 链接基础件；外链走 `linkProps`，`focus-ring`                                                                             |
-| `NavBar`             | 导航栏 + 导航项 + 抽屉触发按钮；图标 + `sr-only` 文字，`aria-current` 标记激活态，`focus-ring`                                  |
+| `NavBar`             | 左主导航（抽屉触发按钮 + 导航项 + `aria-current` 激活态）与右回到顶部工具栏；图标 + `sr-only` 文字，`focus-ring`                |
 | `NavDrawer`          | 原生 Popover 抽屉，`id` 为面板锚点，零 JS                                                                                       |
 | `Footer`             | 备案 / CDN 链接，胶囊 hover                                                                                                     |
 | `NoticePage`         | 整页 Root 包装；居中 mono 大字 + 标题，可选 `warning` 渲染底部黑与默认黄 `#F8D800` 斜纹施工条（子站入口页使用，404 / 500 不传） |
@@ -159,12 +166,12 @@ Root（html 元信息）
 
 | Token          | 用途                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `rounded-full` | 胶囊按钮、导航图标按钮、头像、图标标签                                                                             |
+| `rounded-full` | 胶囊按钮、导航图标按钮、头像、图标标签、tooltip                                                                    |
 | `rounded-4xl`  | 手机端全幅卡片（`ArticleContent`、`MomentPhoto`），`sm:` 起 `rounded-2xl`                                          |
 | `rounded-2xl`  | 常规卡片（`Card`、`ArticleCard`、`StoryCard`、`MomentCard`、`ArchiveYearCard`）、抽屉右侧、手机端正文图片与 iframe |
 | `rounded-xl`   | `sm:` 及以上正文图片与 iframe（`markdown.css`）                                                                    |
 | `rounded-lg`   | 代码块、视频                                                                                                       |
-| `rounded-md`   | 行内代码、搜索框、提示条、卡片封面图、抽屉宫格悬停底、tooltip、跳转链                                              |
+| `rounded-md`   | 行内代码、搜索框、提示条、卡片封面图、抽屉宫格悬停底、跳转链                                                       |
 
 - 卡片封面统一由 `ui/Image.astro` 的 `variant="cover"` 渲染（懒加载、`full-width`、渐显），尺寸与圆角由调用方传入。
 - 卡片内封面图（`ArticleCard` / `StoryCard`）统一 `rounded-md`。
@@ -182,11 +189,15 @@ Root（html 元信息）
 
 ## 九、可访问性
 
-- 焦点环全站统一 utility（见五）。
-- 跳转链「跳到正文」指向 `#main`。
-- 图标按钮使用 `sr-only` 文本或 `aria-label` / `title` 提供可访问名称；纯装饰图标 `aria-hidden="true"`；列表页补 `sr-only` 的 `<h1>`。
+- 根元素声明 `<meta name="color-scheme" content="light dark">`，表单控件与滚动条跟随系统配色。
+- 焦点环全站统一 utility（见五）；Markdown 生成的 `pre.astro-code`、`summary`、`iframe` 由 `markdown.css` 补齐同款焦点环。
+- 跳转链「跳到正文」指向 `#main`，常态 `sr-only`，键盘聚焦后固定显示在左上角，使用 `neutral-950` / `neutral-100` 文字并共享 `focus-ring`。
+- 图标按钮使用 `sr-only` 文本或 `aria-label` / `title` 提供可访问名称；纯装饰图标 `aria-hidden="true"`；列表页补 `sr-only` 的 `<h1>`；可折叠分组 `<summary>` 以可见名称 + `sr-only` 数量补充作为可访问名称，不使用与可见文本不一致的 `aria-label`。
 - 交互状态：列表页用 `aria-current="page"`、详情页所属分区用 `aria-current="true"`；抽屉触发器 `popovertarget` + `aria-controls`；照片翻转用 `<label for>` + `sr-only` checkbox（纯 CSS）。
+- 颜色对比：正文与次要文字按第三节取值；正文链接带下划线，不只靠颜色区分；行内代码固定 `neutral-950` / `neutral-100`。
 - 日期一律 `<time datetime="YYYY-MM-DD">`。
-- 横向滚动区可键盘聚焦（`tabindex="0"` + `focus-ring`）。
+- 横向滚动区可键盘聚焦（`tabindex="0"` + `focus-ring`）；表格 wrapper 用 `role="group"` 而非 landmark，避免同页多张表格产生重复 region 名称。
 - 外链统一 `target="_blank" rel="nofollow noopener noreferrer"`（`linkProps`）。
-- 主要触控目标（导航项、翻转按钮等）≥ 40px；`reset.css` 全局 `prefers-reduced-motion` 兜底。
+- 主要触控目标（导航项、翻转按钮等）≥ 40px。
+- 减少动画：`reset.css` 在 `prefers-reduced-motion: reduce` 下将 `*`、伪元素、`*::backdrop` 与 `::view-transition-*` 的动画/过渡压到 `0.01ms`、延迟归零，并把 `scroll-behavior` 改回 `auto`；medium-zoom 自身也提供 reduced-motion 样式。原生 Popover 抽屉仍可即时开合，View Transitions 不播放过渡。
+- 已知限制：原生 Popover 抽屉为非模态（不锁焦点、无抽屉内关闭按钮，依赖 Esc / 点击遮罩关闭）；medium-zoom 放大为指针增强操作，键盘无法触发；未激活导航图标、归档状态图标，以及次要灰阶文字（页脚链接、副标题与日期、提示文字、搜索占位、NoticePage 标题、抽屉数量标签、代码注释）按视觉设定采用较轻灰阶，对比度低于 WCAG AA 建议值。

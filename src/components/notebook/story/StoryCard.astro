@@ -6,9 +6,13 @@ import type { Article, Story } from '@src/content'
 interface Props {
   story: Story
   articles: Article[]
+  priority?: boolean
 }
 
-const { story, articles } = Astro.props
+const { story, articles, priority = false } = Astro.props
+
+const sizes =
+  '(min-width: 720px) 248px, (min-width: 640px) calc(50vw - 7rem), calc(50vw - 3.5rem)'
 ---
 
 <Card href={`/stories/${story.id}`} class:list={['p-4']}>
@@ -17,10 +21,12 @@ const { story, articles } = Astro.props
       src={story.cover.path}
       alt={story.cover.description}
       variant="cover"
+      sizes={sizes}
+      priority={priority}
       class:list={[
         'bg-neutral-200 dark:bg-neutral-900',
         'rounded-md',
-        'aspect-1/1',
+        'aspect-square',
       ]}
     />
   )}

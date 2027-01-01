@@ -1,4 +1,5 @@
 ---
+import { getImagePlaceholder } from '@libs/image'
 import { Image as AstroImage } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 
@@ -6,27 +7,80 @@ interface Props {
   src: ImageMetadata
   alt?: string
   variant?: 'content' | 'cover'
+  sizes?: string
+  priority?: boolean
+  ratio?: boolean
   class?: string
 }
 
-const { src, alt = '', variant = 'content', class: className } = Astro.props
+const {
+  src,
+  alt = '',
+  variant = 'content',
+  sizes,
+  priority = false,
+  ratio = false,
+  class: className,
+} = Astro.props
 
-const variantClass = {
+const placeholder = await getImagePlaceholder(src)
+
+const placeholderClass = placeholder
+  ? ['[background-image:var(--placeholder)]', 'bg-cover bg-center bg-no-repeat']
+  : []
+
+const variantFrameClass = {
+  content: ['bg-neutral-100 dark:bg-neutral-900'],
+  cover: ['w-full', ratio && 'aspect-(--ratio)'],
+}
+
+const variantImageClass = {
   content: [
     'medium-zoom',
-    'h-auto',
+    'block w-full h-auto',
+    'rounded-[inherit]',
     'text-sm text-neutral-100 dark:text-neutral-900 leading-12',
-    'bg-neutral-100 dark:bg-neutral-900',
   ],
-  cover: ['w-full h-auto', 'object-cover', 'animate-fade-in'],
+  cover: [
+    'absolute inset-0',
+    'w-full h-full object-cover',
+    'rounded-[inherit]',
+  ],
+}
+
+const frameStyle = [
+  placeholder ? `--placeholder: url('${placeholder}')` : undefined,
+  ratio ? `--ratio: ${src.width} / ${src.height}` : undefined,
+]
+  .filter(Boolean)
+  .join('; ')
+
+const defaultSizes = {
+  content:
+    '(min-width: 848px) 656px, (min-width: 640px) calc(100vw - 12rem), calc(100vw - 2rem)',
+  cover: '100vw',
 }
 ---
 
-<AstroImage
-  src={src}
-  alt={alt}
-  title={alt || undefined}
-  loading="lazy"
-  layout="full-width"
-  class:list={[...variantClass[variant], className]}
-/>
+<span
+  class:list={[
+    'relative block',
+    ...placeholderClass,
+    ...variantFrameClass[variant],
+    className,
+  ]}
+  style={frameStyle || undefined}
+  data-image
+>
+  <AstroImage
+    src={src}
+    alt={alt}
+    title={alt || undefined}
+    layout="full-width"
+    sizes={sizes ?? defaultSizes[variant]}
+    priority={priority}
+    quality={70}
+    data-fade
+    class:list={[...variantImageClass[variant]]}
+  />
+</span>

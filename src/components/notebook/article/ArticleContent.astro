@@ -55,9 +55,9 @@ const markdownReset = {
     'p-8 pb-7 sm:px-10 sm:pt-9 sm:pb-7',
     'flex flex-col gap-8',
     isStory && '[&:has(iframe:last-child)]:pb-4',
-    isStory && '[&:has(p:last-child>img:last-child)]:pb-4',
+    isStory && '[&:has(p:last-child>[data-image]:last-child)]:pb-4',
     isStory && 'sm:[&:has(iframe:last-child)]:pb-6',
-    isStory && 'sm:[&:has(p:last-child>img:last-child)]:pb-6',
+    isStory && 'sm:[&:has(p:last-child>[data-image]:last-child)]:pb-6',
   ]}
 >
   <header class:list={['relative z-1', 'flex flex-col gap-1']}>

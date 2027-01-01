@@ -29,7 +29,7 @@
     @apply text-center;
   }
 
-  [data-markdown] :where(p):has(> img) {
+  [data-markdown] :where(p):has(> [data-image]) {
     @apply my-6;
   }
 
@@ -68,6 +68,7 @@
   [data-markdown] :where(:not(pre) > code) {
     @apply px-1.5 py-0.5;
     @apply bg-neutral-100 dark:bg-neutral-900;
+    @apply text-neutral-950 dark:text-neutral-100;
     @apply font-mono text-[0.875em] leading-[1.75];
     @apply rounded-md;
     @apply whitespace-pre-wrap break-all;
@@ -107,13 +108,17 @@
     @apply border-0 my-6;
   }
 
-  [data-markdown] :where(img, iframe) {
+  [data-markdown] :where([data-image]) {
+    @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
+  }
+
+  [data-markdown] :where(iframe) {
     @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
   }
 
   [data-markdown] :where(iframe):last-child,
   [data-markdown] :where(p):last-child,
-  [data-markdown] :where(img):last-child {
+  [data-markdown] :where([data-image]):last-child {
     @apply mb-0;
   }
 
@@ -123,6 +128,15 @@
 
   [data-markdown] :where(summary) {
     @apply w-fit font-bold cursor-pointer;
+  }
+
+  [data-markdown] :where(.astro-code):focus-visible,
+  [data-markdown] :where(summary):focus-visible,
+  [data-markdown] :where(iframe):focus-within {
+    @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+    box-shadow:
+      0 0 0 1px var(--color-neutral-950),
+      var(--tw-shadow, 0 0 #0000);
   }
 
   [data-markdown] > :nth-child(1 of :not(template)) {

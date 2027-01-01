@@ -2,6 +2,23 @@
   box-sizing: border-box;
 }
 
+html.js [data-image]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--placeholder);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transition: opacity 0.35s ease-in-out;
+}
+
+html.js [data-image][data-loaded]::after {
+  opacity: 0;
+}
+
 :root {
   --astro-code-foreground: var(--color-neutral-700);
   --astro-code-background: var(--color-neutral-100);
@@ -39,9 +56,23 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  *::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
   }
 }

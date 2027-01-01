@@ -10,6 +10,7 @@ interface Props {
   href: string
   cover: ImageMetadata
   variant?: 'card' | 'thumb'
+  priority?: boolean
   class?: string
 }
 
@@ -20,11 +21,16 @@ const {
   href,
   cover,
   variant = 'card',
+  priority = false,
   class: className,
 } = Astro.props
 
 const label = [name, date].filter(Boolean).join('，')
 const thumb = variant === 'thumb'
+const thumbWidth = Math.round((288 * cover.width) / cover.height)
+const sizes = thumb
+  ? `(min-width: 640px) ${thumbWidth}px, calc(100vw - 2rem)`
+  : '(min-width: 2064px) 468px, (min-width: 1280px) calc((100vw - 12rem) / 4), (min-width: 1024px) calc((100vw - 11rem) / 3), calc(50vw - 1.5rem)'
 ---
 
 <Card
@@ -35,11 +41,14 @@ const thumb = variant === 'thumb'
   <Image
     src={cover}
     variant="cover"
+    sizes={sizes}
+    priority={priority}
+    ratio
     class:list={[
       'text-sm text-white dark:text-neutral-850 leading-12',
       'bg-white dark:bg-neutral-850',
       'scale-100 group-hover:scale-105',
-      thumb && 'sm:w-auto sm:h-72',
+      thumb && 'sm:w-[calc(18rem*var(--ratio))] sm:h-72',
       'transition-transform duration-250',
     ]}
   />

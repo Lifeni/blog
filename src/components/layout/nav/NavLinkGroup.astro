@@ -28,7 +28,6 @@ const mediaClass = [
 
 <details open class:list={['group flex flex-col items-start gap-3']}>
   <summary
-    aria-label={`${name}，共 ${items.length} 个链接`}
     class:list={[
       'w-full',
       'py-2',
@@ -42,6 +41,7 @@ const mediaClass = [
     ]}
   >
     <code
+      aria-hidden="true"
       class:list={[
         'flex items-center justify-center',
         'px-1.5 py-0.5',
@@ -53,6 +53,7 @@ const mediaClass = [
       {items.length}
     </code>
     <span class:list={['m-0 p-0', 'text-sm font-medium']}>{name}</span>
+    <span class:list={['sr-only']}>，共 {items.length} 个链接</span>
     <Spacer />
     <span class:list={['flex', 'p-1', 'rounded-full']}>
       <Icon

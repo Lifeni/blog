@@ -1,6 +1,7 @@
 ---
 import Divider from '@components/ui/Divider.astro'
 import dayjs from '@libs/dayjs'
+import { getImagePlaceholder } from '@libs/image'
 import type { Moment } from '@src/content'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
@@ -24,22 +25,29 @@ const imageLabel = ai ? `${name}，AI 优化` : name
 const flipId = 'moment-flip'
 const isLandscape = path.width > path.height
 const created = dayjs(date)
+const placeholder = await getImagePlaceholder(path)
+const placeholderClass = placeholder
+  ? ['[background-image:var(--placeholder)]', 'bg-cover bg-center bg-no-repeat']
+  : []
 
-const imageClass = isLandscape
-  ? [
-      'w-fit max-w-full h-full',
-      'max-h-[calc(100dvh-(--spacing(44)))] md:min-h-120',
-    ]
-  : ['w-full h-auto']
+const aspect = path.width / path.height
+const sizes = isLandscape
+  ? `(min-width: 640px) min(calc((100dvh - 172px) * ${aspect.toFixed(4)}), calc(100vw - 11rem)), calc(100vw - 2rem)`
+  : '(min-width: 640px) 544px, calc(100vw - 2rem)'
 ---
 
 <div
   class:list={[
     isLandscape
-      ? 'w-[calc(100%+(--spacing(8)))] sm:w-fit'
-      : 'w-[calc(100%+(--spacing(8)))] sm:w-full max-w-144',
+      ? [
+          'w-[calc(100%+(--spacing(8)))]',
+          'sm:w-[calc((100dvh-172px)*var(--ratio)+2rem)]',
+          'sm:max-w-full',
+        ]
+      : 'w-[calc(100%+(--spacing(8)))] sm:w-full max-w-xl',
     '-mx-4 sm:mx-auto',
   ]}
+  style={isLandscape ? `--ratio: ${aspect.toFixed(4)}` : undefined}
 >
   <article
     class:list={[
@@ -54,8 +62,13 @@ const imageClass = isLandscape
     <div class:list={['flex justify-center', 'animate-fade-in']}>
       <div
         class:list={[
-          isLandscape ? 'relative w-fit max-w-full' : 'relative w-full',
+          'relative w-full',
+          'rounded-2xl sm:rounded-md',
+          'bg-neutral-100 dark:bg-neutral-900',
+          ...placeholderClass,
         ]}
+        style={placeholder ? `--placeholder: url('${placeholder}')` : undefined}
+        data-image
       >
         {flip && (
           <input
@@ -69,14 +82,17 @@ const imageClass = isLandscape
           src={path}
           alt={imageLabel}
           title={imageLabel}
-          loading="lazy"
           layout="full-width"
+          sizes={sizes}
+          priority
+          quality={70}
+          data-fade
           class:list={[
             'medium-zoom',
             'block mx-auto',
+            'w-full h-auto',
             'rounded-2xl sm:rounded-md',
             flip ? 'peer-focus-ring' : '',
-            ...imageClass,
             'text-sm text-neutral-500 dark:text-neutral-400 leading-12',
           ]}
         />
@@ -84,6 +100,7 @@ const imageClass = isLandscape
           <div
             class:list={[
               'absolute inset-0',
+              'z-1',
               'overflow-y-auto',
               'flex',
               'bg-neutral-950/70',

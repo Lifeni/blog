@@ -10,7 +10,7 @@ const groupedArticles = groupArticlesByYear(allArticles)
 <Layout name="存档">
   <h1 class="sr-only">存档</h1>
   <div
-    class:list={['z-1', 'w-full max-w-144', 'mx-auto', 'flex flex-col gap-4']}
+    class:list={['z-1', 'w-full max-w-xl', 'mx-auto', 'flex flex-col gap-4']}
   >
     {groupedArticles.map(group => (
       <ArchiveYearCard year={group.year} articles={group.articles} />

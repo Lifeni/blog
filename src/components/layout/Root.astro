@@ -31,6 +31,7 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
     <title>{name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={color} />
@@ -47,6 +48,25 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
     <link rel="icon" href={favicon} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+      document.addEventListener(
+        'load',
+        event => {
+          const target = event.target
+          if (
+            target instanceof HTMLImageElement &&
+            target.hasAttribute('data-fade')
+          ) {
+            target.closest('[data-image]')?.setAttribute('data-loaded', '')
+          }
+        },
+        true,
+      )
+      document.addEventListener('astro:page-load', () => {
+        document.documentElement.classList.add('js')
+      })
+    </script>
     <ClientRouter />
   </head>
   <body
@@ -57,6 +77,7 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
       'bg-neutral-100 dark:bg-neutral-900',
     ]}
   >
+    <a id="up" class="sr-only"></a>
     <slot />
   </body>
 </html>
@@ -103,18 +124,27 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
   @utility focus-ring {
     &:focus-visible {
       @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+      box-shadow:
+        0 0 0 1px var(--color-neutral-950),
+        var(--tw-shadow, 0 0 #0000);
     }
   }
 
   @utility focus-within-ring {
     &:focus-within {
       @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+      box-shadow:
+        0 0 0 1px var(--color-neutral-950),
+        var(--tw-shadow, 0 0 #0000);
     }
   }
 
   @utility peer-focus-ring {
     .peer:focus-visible ~ & {
       @apply outline-yellow-500 dark:outline-yellow-400 outline-4 outline-offset-1;
+      box-shadow:
+        0 0 0 1px var(--color-neutral-950),
+        var(--tw-shadow, 0 0 #0000);
     }
   }
 </style>

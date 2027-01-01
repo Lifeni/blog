@@ -16,7 +16,7 @@ const allMoments = await getMoments()
       'columns-2 lg:columns-3 xl:columns-4',
     ]}
   >
-    {allMoments.map(moment => (
+    {allMoments.map((moment, index) => (
       <li class:list={['w-full', 'mb-4', 'list-none', 'break-inside-avoid']}>
         <MomentCard
           href={`/moments/${dayjs(moment.date).format('YYYY-MM-DD')}`}
@@ -24,6 +24,7 @@ const allMoments = await getMoments()
           name={moment.name}
           date={dayjs(moment.date).format('YYYY 年 MM 月 DD 日')}
           datetime={dayjs(moment.date).format('YYYY-MM-DD')}
+          priority={index < 2}
         />
       </li>
     ))}

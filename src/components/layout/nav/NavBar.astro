@@ -1,14 +1,25 @@
 ---
-import { pages } from '@libs/configs'
+import { pages, up } from '@libs/configs'
 import { linkProps } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
 
 interface Props {
-  image: string
+  image?: string
+  position?: 'left' | 'right'
   class?: string
 }
 
-const { image, class: className } = Astro.props
+interface NavItem {
+  name: string
+  href?: string
+  icon?: string
+  image?: string
+  active?: boolean
+  class?: string[]
+  props: Record<string, string | undefined>
+}
+
+const { image, position = 'left', class: className } = Astro.props
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/'
 const currentPage = currentPath === '/' ? '/articles' : currentPath
@@ -20,12 +31,6 @@ const current = (href: string, id?: string): 'page' | 'true' | undefined => {
   if (!isActive(id)) return undefined
   return currentPath === href ? 'page' : 'true'
 }
-
-const items = pages.map(page => ({
-  ...page,
-  active: isActive(page.id),
-  current: current(page.href, page.id),
-}))
 
 const itemClass = [
   'group relative flex items-center justify-center gap-2.5',
@@ -50,63 +55,116 @@ const toneClass = (active?: boolean) =>
 const tooltipClass = [
   'pointer-events-none absolute z-50',
   'left-1/2 top-full mt-2 -translate-x-1/2',
-  'sm:left-full sm:top-1/2 sm:mt-0',
-  'sm:ml-2 sm:translate-x-0 sm:-translate-y-1/2',
-  'px-2 py-1 rounded-md',
-  'text-xs font-medium whitespace-nowrap',
-  'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900',
+  ...(position === 'left'
+    ? [
+        'sm:left-full sm:top-1/2 sm:mt-0',
+        'sm:ml-2 sm:translate-x-0 sm:-translate-y-1/2',
+      ]
+    : [
+        'sm:left-auto sm:right-full sm:top-1/2 sm:mt-0',
+        'sm:mr-2 sm:translate-x-0 sm:-translate-y-1/2',
+      ]),
+  'px-3 py-1.5 rounded-full',
+  'text-sm font-medium whitespace-nowrap',
+  'bg-black/85 text-white',
   'shadow-lg',
   'opacity-0 scale-95 transition-all duration-150',
   'group-hover:opacity-100 group-hover:scale-100',
   'group-focus-visible:opacity-100 group-focus-visible:scale-100',
 ]
+
+const items: NavItem[] =
+  position === 'right'
+    ? [
+        {
+          name: up.name,
+          href: up.href,
+          icon: up.icon,
+          props: {
+            href: up.href,
+            ...linkProps(up.href),
+          },
+        },
+      ]
+    : [
+        {
+          name: '导航',
+          image,
+          class: ['sm:mt-auto'],
+          props: {
+            type: 'button',
+            popovertarget: 'site-navigation',
+            'aria-controls': 'site-navigation',
+          },
+        },
+        ...pages.map((page, index) => {
+          const active = isActive(page.id)
+          return {
+            name: page.name,
+            href: page.href,
+            icon: active ? page.icon[1] : page.icon[0],
+            active,
+            class: index === 0 ? ['ml-auto sm:ml-0'] : [],
+            props: {
+              href: page.href,
+              ...linkProps(page.href),
+              'aria-current': current(page.href, page.id),
+            },
+          }
+        }),
+      ]
 ---
 
 <nav
-  aria-label="主导航"
+  aria-label={position === 'left' ? '主导航' : '页面工具'}
   class:list={[
-    'relative sm:sticky sm:top-0 z-20',
-    'sm:col-start-1 sm:row-start-1',
-    'w-screen h-auto sm:w-full sm:h-screen',
-    'px-6 py-3 sm:px-3 sm:py-6',
-    'flex flex-row sm:flex-col',
-    'items-center justify-between sm:justify-end',
+    'z-20',
+    position === 'left'
+      ? [
+          'relative sm:sticky sm:top-0',
+          'sm:col-start-1 sm:row-start-1',
+          'w-screen h-auto sm:w-full sm:h-screen',
+          'px-6 py-3 sm:px-3 sm:py-6',
+          'flex flex-row sm:flex-col',
+          'items-center justify-between sm:justify-end',
+        ]
+      : [
+          'hidden sm:flex',
+          'sm:sticky sm:top-0',
+          'sm:col-start-3 sm:row-start-1',
+          'sm:w-full sm:h-screen',
+          'sm:px-3 sm:py-6',
+          'sm:flex-col items-center justify-end',
+        ],
     'gap-1',
     className,
   ]}
 >
-  <div class:list={['flex']}>
-    <button
-      type="button"
-      popovertarget="site-navigation"
-      aria-controls="site-navigation"
-      class:list={[...itemClass, ...toneClass()]}
-    >
-      <img aria-hidden="true" src={image} alt="" class:list={['w-5 h-5']} />
-      <span class:list={['sr-only', 'text-neutral-950 dark:text-neutral-100']}>
-        导航
-      </span>
-      <span aria-hidden="true" class:list={tooltipClass}>
-        导航
-      </span>
-    </button>
-    <slot />
-  </div>
-  <section
-    class:list={['flex flex-row sm:flex-col items-center justify-center gap-1']}
-  >
-    {items.map(item => (
-      <a
-        href={item.href}
-        {...linkProps(item.href)}
-        aria-current={item.current || undefined}
-        class:list={[...itemClass, ...toneClass(item.active)]}
+  {items.map(item => {
+    const Element = item.href ? 'a' : 'button'
+    return (
+      <Element
+        {...item.props}
+        class:list={[
+          ...itemClass,
+          ...toneClass(item.active),
+          ...(item.class ?? []),
+        ]}
       >
-        <Icon
-          aria-hidden="true"
-          name={item.active ? item.icon[1] : item.icon[0]}
-          class:list={['w-5 h-5']}
-        />
+        {item.image ? (
+          <img
+            aria-hidden="true"
+            src={item.image}
+            alt=""
+            class:list={['w-5 h-5']}
+          />
+        ) : (
+          <Icon
+            aria-hidden="true"
+            name={item.icon ?? ''}
+            class:list={['w-5 h-5']}
+          />
+        )}
         <span
           class:list={['sr-only', 'text-neutral-950 dark:text-neutral-100']}
         >
@@ -115,7 +173,8 @@ const tooltipClass = [
         <span aria-hidden="true" class:list={tooltipClass}>
           {item.name}
         </span>
-      </a>
-    ))}
-  </section>
+      </Element>
+    )
+  })}
+  <slot />
 </nav>

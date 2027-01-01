@@ -3,7 +3,7 @@
   "name": "blog",
   "description": "个人网站，在这里记录",
   "private": true,
-  "version": "2026.1",
+  "version": "2027",
   "author": {
     "name": "Liang Fengning",
     "email": "liangfengning@foxmail.com"
@@ -40,6 +40,7 @@
     "@astrojs/check": "^0.9.12",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }

@@ -9,10 +9,21 @@ import type { Article } from '@src/content'
 
 interface Props {
   article: Article
+  compact?: boolean
+  priority?: boolean
   class?: string
 }
 
-const { article, class: className } = Astro.props
+const {
+  article,
+  compact = false,
+  priority = false,
+  class: className,
+} = Astro.props
+
+const sizes = compact
+  ? '(min-width: 640px) 312px, calc(100vw - 4rem)'
+  : '(min-width: 720px) 544px, (min-width: 640px) calc(100vw - 11rem), calc(100vw - 4rem)'
 ---
 
 <Card href={getArticleHref(article)} class:list={['p-4', className]}>
@@ -21,10 +32,12 @@ const { article, class: className } = Astro.props
       src={article.cover.path}
       alt={article.cover.description}
       variant="cover"
+      sizes={sizes}
+      priority={priority}
       class:list={[
         'bg-neutral-200 dark:bg-neutral-900',
         'rounded-md',
-        'aspect-17/12 sm:aspect-16/9',
+        'aspect-17/12 sm:aspect-video',
       ]}
     />
   )}

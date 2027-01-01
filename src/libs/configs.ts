@@ -59,6 +59,12 @@ export const travellings = {
   avatar: '/friends/travellings.svg',
 }
 
+export const up = {
+  name: '回到顶部',
+  href: '#up',
+  icon: 'ri:triangle-fill',
+}
+
 export const apps = [
   {
     name: '应用',

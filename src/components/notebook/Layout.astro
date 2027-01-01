@@ -43,7 +43,9 @@ const site = sites.main
         'focus:fixed focus:top-2 focus:left-2 focus:z-150',
         'focus:px-4 focus:py-2',
         'focus:bg-white dark:focus:bg-neutral-850',
-        'focus:text-sm focus:rounded-md focus:shadow-lg',
+        'text-neutral-950 dark:text-neutral-100',
+        'no-underline',
+        'focus:text-sm focus:rounded-md',
         'focus-ring',
       ]}
     >
@@ -77,6 +79,7 @@ const site = sites.main
     >
       <slot />
     </main>
+    <NavBar position="right" />
   </div>
   <Footer />
 </Root>
