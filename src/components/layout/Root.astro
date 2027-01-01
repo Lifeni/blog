@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions'
+import Analytics from '@vercel/analytics/astro'
 import '@fontsource-variable/fira-code'
 import '@fontsource-variable/inter'
 import '@libs/reset.css'
@@ -48,6 +49,7 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
     <link rel="icon" href={favicon} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="generator" content={Astro.generator} />
+    <Analytics />
     <script is:inline>
       document.documentElement.classList.add('js')
       document.addEventListener(
