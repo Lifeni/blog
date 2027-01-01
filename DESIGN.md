@@ -53,7 +53,7 @@
 | `neutral-900`           | —                                                                                                 | 页面背景、代码块背景、图片占位 |
 | `neutral-950`           | 正文                                                                                              | —                              |
 
-正文色 `neutral-950` / `neutral-100`；次要信息原则上使用 `neutral-500` / 暗色 `neutral-400`，未激活导航与归档状态图标保持 `neutral-300` / 暗色 `neutral-500` 的轻量视觉。行内代码固定 `neutral-950` / `neutral-100`，不继承链接或引用颜色。
+正文色 `neutral-950` / `neutral-100`；次要信息原则上使用 `neutral-500` / 暗色 `neutral-400`，未激活导航与归档状态图标保持 `neutral-300` / 暗色 `neutral-500` 的轻量视觉。行内代码默认固定 `neutral-950` / `neutral-100`，不继承引用颜色；位于正文链接内时继承链接颜色（含悬停），与链接下划线保持一致。
 
 ### 功能色
 
@@ -197,7 +197,7 @@ Root（html 元信息）
 - 跳转链「跳到正文」指向 `#main`，常态 `sr-only`，键盘聚焦后固定显示在左上角，使用 `neutral-950` / `neutral-100` 文字并共享 `focus-ring`。
 - 图标按钮使用 `sr-only` 文本或 `aria-label` / `title` 提供可访问名称；纯装饰图标 `aria-hidden="true"`；列表页补 `sr-only` 的 `<h1>`；可折叠分组 `<summary>` 以可见名称 + `sr-only` 数量补充作为可访问名称，不使用与可见文本不一致的 `aria-label`。
 - 交互状态：列表页用 `aria-current="page"`、详情页所属分区用 `aria-current="true"`；抽屉触发器 `popovertarget` + `aria-controls`；照片翻转用 `<label for>` + `sr-only` checkbox（纯 CSS）；移动端拍摄设备 / AI 说明用可聚焦按钮 + `group-focus-within` tooltip（纯 CSS，失焦自动关闭）。
-- 颜色对比：正文与次要文字按第三节取值；正文链接带下划线，不只靠颜色区分；行内代码固定 `neutral-950` / `neutral-100`。
+- 颜色对比：正文与次要文字按第三节取值；正文链接带下划线，不只靠颜色区分；行内代码默认固定 `neutral-950` / `neutral-100`，链接内继承链接颜色。
 - 日期一律 `<time datetime="YYYY-MM-DD">`。
 - 横向滚动区可键盘聚焦（`tabindex="0"` + `focus-ring`）；表格 wrapper 用 `role="group"` 而非 landmark，避免同页多张表格产生重复 region 名称。
 - 外链统一 `target="_blank" rel="nofollow noopener noreferrer"`（`linkProps`）。

@@ -74,6 +74,10 @@
     @apply whitespace-pre-wrap break-all;
   }
 
+  [data-markdown] :where(a) :where(code) {
+    @apply text-inherit;
+  }
+
   [data-markdown] :where(.astro-code) {
     @apply mx-0 my-4 p-4 rounded-lg;
     @apply font-mono;

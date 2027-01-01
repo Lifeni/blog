@@ -18,5 +18,5 @@ export default defineConfig({
     shikiConfig: { theme: 'css-variables' },
   },
   redirects,
-  adapter: vercel(),
+  adapter: vercel({ webAnalytics: { enabled: true } }),
 })
