@@ -149,7 +149,7 @@ Root（html 元信息）
 - 卡片内边距：文章 / 专题卡片移动端 `p-3`、`sm:` 起 `p-4`；时刻详情卡片 `px-4 pt-4 pb-3`。
 - 代码可行（`/dev`）：独立 `Root` 页面（传 `locked` 锁定 `h-dvh` 整屏、无滚动条），三列骨架与主站一致；`NavBar` 仅保留「导航」抽屉按钮与抽屉（`links={false}`）。
 - 热力图：`ContributionGraph` 作为绝对定位背景（`aria-hidden`、`pointer-events-none`、无脚本），桌面 `43 × 17`、移动端 `15 × 21`，宽度取 `max(100vw, 168.63dvh)` / `max(100vw, 47.619dvh)` 保持比例、不拉伸，容器贴底占 `h-66/100`（`sm:h-6/10`），顶对齐文字区下沿（移动端 `34dvh` / 桌面 `40dvh`），多余部分向屏幕下方溢出裁切；半圆形径向渐变羽化遮罩（移动端为顶部半圆、下方直边向下的羽化遮罩）；色块按同心环由内向外对应由新到旧日期；间距与圆角用 `cqw` 随板宽缩放；0 次 `neutral-300/30` / `dark:neutral-700/15`，1–4 次 `sky-400/60` 至 `sky-800/90`（暗色反向）；数据取公开贡献页的最近一年与两个前一自然年。
-- 文字区：`main` 顶部 `max-w-2xl`，`header` 移动端 `min-h-[calc(34dvh-4rem)]`、桌面 `sm:min-h-[calc(40dvh-2rem)]`；第一行「过去一年，在 [GitHub] 上有 `{total}` 次提交」（`text-lg sm:text-2xl font-bold`），第二行浅色 `text-base` 显示最新提交（`最近一次提交是 {fromNow} [仓库] 仓库中的 [提交标题]`，标题 `max-w-56` 截断，解析公开 Atom 动态流）；三处链接均为无边框同色 `rounded-full` 胶囊按钮，带 Remix 图标与 hover 底色；热力图与文字使用 `animate-fade-in` 渐显（文字延迟 `120ms`，`motion-reduce` 关闭）。
+- 文字区：`main` 顶部 `max-w-2xl`，`header` 移动端 `min-h-[calc(34dvh-4rem)]`、桌面 `sm:min-h-[calc(40dvh-2rem)]`；第一行「过去一年，在 [GitHub] 上有 `{total}` 次提交」（`text-lg sm:text-2xl font-bold`），第二行浅色 `text-base` 显示最新提交（`最近一次提交是 {fromNow} [仓库] 仓库中的 [提交标题]`，标题 `max-w-56` 截断，优先通过 GitHub GraphQL 查询公开仓库最新提交（`GITHUB_TOKEN`），失败或未配置时回退公开 Atom 动态流）；三处链接均为无边框同色 `rounded-full` 胶囊按钮，带 Remix 图标与 hover 底色；热力图与文字使用 `animate-fade-in` 渐显（文字延迟 `120ms`，`motion-reduce` 关闭）。
 - `/dev` 按需渲染并启用 Vercel ISR（10 分钟缓存），其余页面静态生成。
 - `Root` 的 `head` 仅放 `meta` / `link` / `script` 等合法元素；`Analytics` 与 `SpeedInsights` 渲染自定义元素，放在 `body` 末尾。自定义元素出现在 `head` 中会让浏览器提前闭合 `head`，把后续样式表解析进 `body`，导致 `ClientRouter` 切换页面时无法预加载样式、闪出无样式内容。
 

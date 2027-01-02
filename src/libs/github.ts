@@ -25,6 +25,35 @@ export interface LatestCommit {
   date: string
 }
 
+interface GraphqlCommit {
+  messageHeadline: string
+  committedDate: string
+  url: string
+}
+
+interface GraphqlRepository {
+  name: string
+  url: string
+  defaultBranchRef: {
+    target: {
+      history?: {
+        nodes?: (GraphqlCommit | null)[]
+      }
+    } | null
+  } | null
+}
+
+interface GraphqlResponse {
+  data?: {
+    user?: {
+      repositories?: {
+        nodes?: (GraphqlRepository | null)[]
+      }
+    } | null
+  } | null
+  errors?: { message: string }[]
+}
+
 const getPreviousYears = (): number[] => {
   const currentYear = dayjs().year()
   return [currentYear - 2, currentYear - 1]
@@ -278,13 +307,106 @@ const fetchAtomCommit = async (
   return parseAtom(await response.text())
 }
 
+const latestCommitQuery = `
+  query LatestCommit($login: String!) {
+    user(login: $login) {
+      repositories(
+        first: 20
+        ownerAffiliations: OWNER
+        privacy: PUBLIC
+        orderBy: { field: PUSHED_AT, direction: DESC }
+      ) {
+        nodes {
+          name
+          url
+          defaultBranchRef {
+            target {
+              ... on Commit {
+                history(first: 1) {
+                  nodes {
+                    messageHeadline
+                    committedDate
+                    url
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
+const getGithubToken = (): string | undefined =>
+  (process.env.GITHUB_TOKEN || import.meta.env.GITHUB_TOKEN)?.trim()
+
+const fetchGraphqlCommit = async (
+  username: string,
+  token: string,
+): Promise<LatestCommit | null> => {
+  const response = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (compatible; lifeni.life)',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      query: latestCommitQuery,
+      variables: { login: username },
+    }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+  })
+
+  if (!response.ok) {
+    throw new Error(`GitHub GraphQL request failed: ${response.status}`)
+  }
+
+  const payload = (await response.json()) as GraphqlResponse
+  const error = payload.errors?.[0]
+  if (error) {
+    throw new Error(`GitHub GraphQL error: ${error.message}`)
+  }
+
+  return (
+    (payload.data?.user?.repositories?.nodes ?? [])
+      .filter((repo): repo is GraphqlRepository => repo !== null)
+      .flatMap(repo =>
+        (repo.defaultBranchRef?.target?.history?.nodes ?? [])
+          .filter((commit): commit is GraphqlCommit => commit !== null)
+          .map(commit => ({
+            repo: repo.name,
+            repoUrl: repo.url,
+            commitUrl: commit.url,
+            message: commit.messageHeadline,
+            date: commit.committedDate,
+          })),
+      )
+      .filter(commit => commit.message.trim().length > 0)
+      .sort((a, b) => dayjs(b.date).unix() - dayjs(a.date).unix())[0] ?? null
+  )
+}
+
 export const getLatestCommit = async (
   username: string,
 ): Promise<LatestCommit | null> => {
+  const token = getGithubToken()
+  if (token) {
+    try {
+      const commit = await fetchGraphqlCommit(username, token)
+      if (commit) return commit
+    } catch (error) {
+      console.warn('Failed to fetch latest GitHub commit via GraphQL', error)
+    }
+  }
+
   try {
     return await fetchAtomCommit(username)
   } catch (error) {
-    console.warn('Failed to fetch latest GitHub commit', error)
+    console.warn('Failed to fetch latest GitHub commit via Atom', error)
     return null
   }
 }
