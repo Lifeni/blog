@@ -29,7 +29,7 @@ const resolvedWidths = widths?.filter(width => width <= src.width)
 const placeholder = await getImagePlaceholder(src)
 
 const placeholderClass = placeholder
-  ? ['[background-image:var(--placeholder)]', 'bg-cover bg-center bg-no-repeat']
+  ? ['bg-(image:--placeholder)', 'bg-cover bg-center bg-no-repeat']
   : []
 
 const variantFrameClass = {
@@ -44,11 +44,7 @@ const variantImageClass = {
     'rounded-[inherit]',
     'text-sm text-neutral-100 dark:text-neutral-900 leading-12',
   ],
-  cover: [
-    'absolute inset-0',
-    'w-full h-full object-cover',
-    'rounded-[inherit]',
-  ],
+  cover: ['absolute inset-0', 'size-full object-cover', 'rounded-[inherit]'],
 }
 
 const frameStyle = [

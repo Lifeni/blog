@@ -1,0 +1,17 @@
+---
+import { getSvg } from '@libs/svg'
+
+interface Props {
+  src: string
+  class?: string
+}
+
+const { src, class: className } = Astro.props
+const svg = await getSvg(src)
+const markup = svg.replace(
+  '<svg',
+  `<svg class="${className ?? ''}" aria-hidden="true" focusable="false"`,
+)
+---
+
+<Fragment set:html={markup} />

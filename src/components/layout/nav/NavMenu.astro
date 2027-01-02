@@ -1,0 +1,22 @@
+---
+import NavLinkGroup from '@components/layout/nav/NavLinkGroup.astro'
+import SearchBar from '@components/notebook/widget/SearchBar.astro'
+import WeChatQRCode from '@components/notebook/widget/WeChatQRCode.astro'
+import { apps } from '@libs/configs'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<div
+  class:list={['min-h-full shrink-0', 'flex flex-col gap-4', 'p-4', className]}
+>
+  <SearchBar />
+  {apps.map(group => (
+    <NavLinkGroup name={group.name} items={group.items} />
+  ))}
+  <WeChatQRCode class:list={['mt-auto']} />
+</div>

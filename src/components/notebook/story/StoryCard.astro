@@ -1,7 +1,7 @@
 ---
 import Card from '@components/ui/Card.astro'
 import Image from '@components/ui/Image.astro'
-import { cardWidths } from '@libs/image'
+import { cardWidths, coverScale } from '@libs/image'
 import type { Article, Story } from '@src/content'
 
 interface Props {
@@ -12,8 +12,15 @@ interface Props {
 
 const { story, articles, priority = false } = Astro.props
 
-const sizes =
-  '(min-width: 720px) 248px, (min-width: 640px) calc(50vw - 7rem), calc(50vw - 3.5rem)'
+const crop = story.cover
+  ? Math.max(1, story.cover.path.width / story.cover.path.height)
+  : 1
+
+const sizes = [
+  `(min-width: 720px) ${Math.ceil(248 * crop * coverScale)}px`,
+  `(min-width: 640px) calc((50vw - 7rem) * ${crop.toFixed(3)})`,
+  `calc((50vw - 3.5rem) * ${crop.toFixed(3)})`,
+].join(', ')
 ---
 
 <Card href={`/stories/${story.id}`} class:list={['p-3 sm:p-4']}>

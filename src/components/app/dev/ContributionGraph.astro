@@ -1,0 +1,193 @@
+---
+import type { ContributionCalendar, ContributionDay } from '@libs/github'
+
+interface Props {
+  calendar: ContributionCalendar | null
+  class?: string
+}
+
+interface BoardCell {
+  level: number
+  ring: number
+}
+
+const { calendar, class: className } = Astro.props
+
+const levelClass = [
+  'bg-neutral-300/30 dark:bg-neutral-700/15',
+  'bg-sky-400/60 dark:bg-sky-800/60',
+  'bg-sky-500/70 dark:bg-sky-600/70',
+  'bg-sky-600/80 dark:bg-sky-500/80',
+  'bg-sky-800/90 dark:bg-sky-300/90',
+]
+
+const blurClass = [
+  'blur-[3.6px]',
+  'blur-[2.8px]',
+  'blur-[2.1px]',
+  'blur-[1.6px]',
+  'blur-[1.2px]',
+  'blur-[0.9px]',
+  'blur-[0.6px]',
+  'blur-[0.4px]',
+  'blur-[0.3px]',
+]
+
+const days = (calendar?.weeks ?? [])
+  .flat()
+  .filter((day): day is ContributionDay => day !== null)
+  .reverse()
+
+const getRingCells = (
+  cols: number,
+  rows: number,
+  ring: number,
+): { col: number; row: number }[] => {
+  const x0 = ring
+  const y0 = ring
+  const x1 = cols - 1 - ring
+  const y1 = rows - 1 - ring
+  const top = Array.from({ length: x1 - x0 + 1 }, (_, i) => ({
+    col: x0 + i,
+    row: y0,
+  }))
+  const right = Array.from({ length: y1 - y0 }, (_, i) => ({
+    col: x1,
+    row: y0 + 1 + i,
+  }))
+  const bottom =
+    y1 > y0
+      ? Array.from({ length: x1 - x0 }, (_, i) => ({
+          col: x1 - 1 - i,
+          row: y1,
+        }))
+      : []
+  const left =
+    x1 > x0 && y1 - y0 > 1
+      ? Array.from({ length: y1 - y0 - 1 }, (_, i) => ({
+          col: x0,
+          row: y1 - 1 - i,
+        }))
+      : []
+  return [...top, ...right, ...bottom, ...left]
+}
+
+const buildBoard = (cols: number, rows: number): BoardCell[] => {
+  const cells: BoardCell[] = Array.from({ length: cols * rows }, () => ({
+    level: 0,
+    ring: 0,
+  }))
+  const innerRing = Math.floor((Math.min(cols, rows) - 1) / 2)
+
+  Array.from({ length: innerRing + 1 }, (_, i) => innerRing - i)
+    .flatMap(ring =>
+      getRingCells(cols, rows, ring).map(cell => ({ ...cell, ring })),
+    )
+    .forEach(({ col, row, ring }, index) => {
+      cells[row * cols + col] = {
+        level: days[index]?.level ?? 0,
+        ring,
+      }
+    })
+
+  return cells
+}
+
+const desktopCells = buildBoard(43, 17)
+const mobileCells = buildBoard(15, 21)
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute inset-0 z-0 overflow-hidden',
+    'opacity-0 animate-fade-in',
+    'motion-reduce:animate-none motion-reduce:opacity-100',
+    className,
+  ]}
+>
+  {days.length > 0 && (
+    <div
+      class:list={[
+        'absolute inset-x-0 bottom-0 h-66/100 sm:h-6/10 overflow-hidden',
+        'flex items-start justify-center',
+      ]}
+    >
+      <div class:list={['feather board-desktop shrink-0', 'hidden sm:block']}>
+        <div
+          class:list={[
+            'grid size-full gap-(--gap)',
+            'grid-cols-43',
+            'grid-rows-17',
+          ]}
+        >
+          {desktopCells.map(cell => (
+            <div
+              class:list={[
+                'rounded-(--radius)',
+                blurClass[cell.ring],
+                levelClass[cell.level] ?? levelClass[0],
+              ]}
+            />
+          ))}
+        </div>
+      </div>
+      <div class:list={['feather board-mobile shrink-0', 'sm:hidden']}>
+        <div
+          class:list={[
+            'grid size-full gap-(--gap)',
+            'grid-cols-15',
+            'grid-rows-21',
+          ]}
+        >
+          {mobileCells.map(cell => (
+            <div
+              class:list={[
+                'rounded-(--radius)',
+                blurClass[cell.ring],
+                levelClass[cell.level] ?? levelClass[0],
+              ]}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  @reference "tailwindcss";
+
+  .board-desktop {
+    width: max(100vw, 168.63dvh);
+    aspect-ratio: 43 / 17;
+    container-type: inline-size;
+    --gap: 0.8333cqw;
+    --radius: 0.4167cqw;
+  }
+
+  .board-mobile {
+    width: max(100vw, 47.619dvh);
+    aspect-ratio: 15 / 21;
+    container-type: inline-size;
+    --gap: 2.0513cqw;
+    --radius: 1.5385cqw;
+  }
+
+  .feather {
+    mask-image: radial-gradient(
+      ellipse 50% 100% at 50% 100%,
+      #000 0%,
+      #000 45%,
+      rgb(0 0 0 / 0.85) 68%,
+      rgb(0 0 0 / 0.35) 86%,
+      transparent 100%
+    );
+  }
+
+  .board-mobile.feather {
+    mask-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTQwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZGVmcz48ZmlsdGVyIGlkPSJiIiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNjAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0IDYiLz48L2ZpbHRlcj48L2RlZnM+PHJlY3QgeD0iOCIgeT0iMTAiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNTAiIHJ4PSI0MiIgcnk9IjQyIiBmaWxsPSIjMDAwIiBmaWx0ZXI9InVybCgjYikiLz48L3N2Zz4=');
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+</style>

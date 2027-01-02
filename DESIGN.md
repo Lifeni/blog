@@ -118,7 +118,7 @@ MDX 组件映射只保留特例（`markdownReset`），其中 `h1` 直接映射�
 
 | 组件    | 职责                                                                                                                                          |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Link`  | 链接（variant `blue` / `neutral`），外链走 `linkProps`，`focus-ring`                                                                          |
+| `Link`  | 链接（variant `blue` / `neutral` / `inherit`），外链走 `linkProps`，`focus-ring`                                                              |
 | `Image` | 正文图片默认 `variant="content"`（点击放大）；卡片封面传 `variant="cover"`（渐显、`object-cover`）；懒加载 + `full-width`                     |
 | `Table` | 外层 wrapper：`role="group"` + `aria-label="表格"` + `tabindex="0"` + `focus-ring`，负责横向滚动与键盘聚焦，无圆角；内部 `table` 保留表格语义 |
 
@@ -147,20 +147,24 @@ Root（html 元信息）
 - 移动端主导航上下留白为 `12px`，`main` 顶部不额外加间距，使导航与首张卡片间距同为 `12px`。
 - 列表页节奏：卡片间距移动端 `12px`（`gap-3`）、`sm:` 起 `16px`（`gap-4`）；时刻列表移动端两列瀑布流、`lg:` 三列、`xl:` 四列；时刻详情页「同年时刻」按列表容器宽度做单一断点：容器宽度足以让两张最宽的固定高度缩略图并排（两图宽度加 Gap）时为横向流式缩略图，不足时切换为两列瀑布流（`sm:` 起限制列表最大宽度与顶部整个卡片宽度一致，即照片加左右卡片内边距，两列图片加 Gap 等于卡片宽度），保证桌面端不出现单列；专题列表移动端与桌面均为两列 Grid；首页文章与存档按年列表单列。
 - 卡片内边距：文章 / 专题卡片移动端 `p-3`、`sm:` 起 `p-4`；时刻详情卡片 `px-4 pt-4 pb-3`。
+- 代码可行（`/dev`）：独立 `Root` 页面（传 `locked` 锁定 `h-dvh` 整屏、无滚动条），三列骨架与主站一致；`NavBar` 仅保留「导航」抽屉按钮与抽屉（`links={false}`）。
+- 热力图：`ContributionGraph` 作为绝对定位背景（`aria-hidden`、`pointer-events-none`、无脚本），桌面 `43 × 17`、移动端 `15 × 21`，宽度取 `max(100vw, 168.63dvh)` / `max(100vw, 47.619dvh)` 保持比例、不拉伸，容器贴底占 `h-66/100`（`sm:h-6/10`），顶对齐文字区下沿（移动端 `34dvh` / 桌面 `40dvh`），多余部分向屏幕下方溢出裁切；半圆形径向渐变羽化遮罩（移动端为顶部半圆、下方直边向下的羽化遮罩）；色块按同心环由内向外对应由新到旧日期；间距与圆角用 `cqw` 随板宽缩放；0 次 `neutral-300/30` / `dark:neutral-700/15`，1–4 次 `sky-400/60` 至 `sky-800/90`（暗色反向）；数据取公开贡献页的最近一年与两个前一自然年。
+- 文字区：`main` 顶部 `max-w-2xl`，`header` 移动端 `min-h-[calc(34dvh-4rem)]`、桌面 `sm:min-h-[calc(40dvh-2rem)]`；第一行「过去一年，在 [GitHub] 上有 `{total}` 次提交」（`text-lg sm:text-2xl font-bold`），第二行浅色 `text-base` 显示最新提交（`最近一次提交是 {fromNow} [仓库] 仓库中的 [提交标题]`，标题 `max-w-56` 截断，解析公开 Atom 动态流）；三处链接均为无边框同色 `rounded-full` 胶囊按钮，带 Remix 图标与 hover 底色；热力图与文字使用 `animate-fade-in` 渐显（文字延迟 `120ms`，`motion-reduce` 关闭）。
+- `/dev` 按需渲染并启用 Vercel ISR（10 分钟缓存），其余页面静态生成。
 
 ### 共性组件规格
 
-| 组件                 | 规格                                                                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Card`               | 白 / `neutral-850`，`rounded-2xl`，可点击时 hover `shadow-2xl/10`，`focus-ring`，可传 `label` 作为 `aria-label`                                      |
-| `Image`              | 懒加载 + `full-width`；默认 `variant="content"`（点击放大），卡片封面传 `variant="cover"`（渐显、`object-cover`）                                    |
-| `Link`               | 胶囊 / 链接基础件；外链走 `linkProps`，`focus-ring`                                                                                                  |
-| `NavBar`             | 左主导航（抽屉触发按钮 + 导航项 + `aria-current` 激活态）与右回到顶部工具栏；图标 + `sr-only` 文字，`focus-ring`                                     |
-| `NavDrawer`          | 原生 Popover 抽屉，`id` 为面板锚点，零 JS                                                                                                            |
-| `Footer`             | 备案 / CDN 链接，胶囊 hover                                                                                                                          |
-| `NoticePage`         | 整页 Root 包装；居中 mono 大字 + 标题，可选 `warning` 渲染底部黑与默认黄 `#F8D800` 斜纹施工条（子站入口页使用，404 / 500 不传）                      |
-| `Tooltip`            | 黑色半透明胶囊提示（`bg-black/85` + 白字 + `shadow-lg`）；`show` 控制触发方式（`hover` / `focus`），`place` 控制位置（`top` / `bottom` / `overlay`） |
-| `Divider` / `Spacer` | 横竖分隔 / 弹性撑开                                                                                                                                  |
+| 组件                 | 规格                                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Card`               | 白 / `neutral-850`，`rounded-2xl`，可点击时 hover `shadow-2xl/10`，`focus-ring`，可传 `label` 作为 `aria-label`                                                                   |
+| `Image`              | 懒加载 + `full-width`；默认 `variant="content"`（点击放大），卡片封面传 `variant="cover"`（渐显、`object-cover`）                                                                 |
+| `Link`               | 胶囊 / 链接基础件；外链走 `linkProps`，`focus-ring`                                                                                                                               |
+| `NavBar`             | 左主导航（传入抽屉 slot 时渲染抽屉触发按钮；`links={false}` 时仅保留该按钮，否则附加导航项与 `aria-current` 激活态）与右回到顶部工具栏；图标 + `sr-only` 文字，`focus-ring`       |
+| `NavDrawer`          | 原生 Popover 抽屉，`id` 为面板锚点，零 JS                                                                                                                                         |
+| `Footer`             | 备案 / CDN 链接，胶囊 hover                                                                                                                                                       |
+| `NoticePage`         | 整页 `Root`（`body` 为 `min-h-dvh`，移动端无多余滚动条）；居中 mono 大字 + 标题，可选 `warning` 渲染底部黑与默认黄 `#F8D800` 斜纹施工条（`/lab`、`/server` 使用，404 / 500 不传） |
+| `Tooltip`            | 黑色半透明胶囊提示（`bg-black/85` + 白字 + `shadow-lg`）；`show` 控制触发方式（`hover` / `focus`），`place` 控制位置（`top` / `bottom` / `overlay`）                              |
+| `Divider` / `Spacer` | 横竖分隔 / 弹性撑开                                                                                                                                                               |
 
 ### 圆角 / 阴影
 
@@ -176,6 +180,8 @@ Root（html 元信息）
 | `rounded-md`   | 行内代码、提示条、卡片封面图、抽屉宫格悬停底、跳转链                                                               |
 
 - 卡片封面统一由 `ui/Image.astro` 的 `variant="cover"` 渲染（懒加载、`full-width`、渐显），尺寸与圆角由调用方传入。`ArticleCard` / `StoryCard` / `MomentCard` 传入 `cardWidths`（`320 / 400 / 512 / 640 / 750 / 828 / 1080 / 1280 / 1668 / 2048`），让窄卡片也能命中 `320w–512w` 小图，避免一律下载 `640w` 起的大图；`Image` 的 `widths` 会自动过滤超过原图宽度的档位。
+- `StoryCard` 封面为 `aspect-square` + `object-cover`，横向原图需要按 `max(1, 原图宽 / 原图高)` 放大 `sizes` 中的宽度，确保裁切后仍选中足够分辨率的档位，避免桌面端发虚。
+- 桌面端 `ArticleCard` / `StoryCard` 的 `sizes` 额外乘以 `coverScale = 1.17` 的采样余量（仅桌面断点分支，移动端保持实际尺寸），避免在 1.25x / 1.5x 缩放下刚好命中 1:1 低码率档位而发虚。
 - 卡片内封面图（`ArticleCard` / `StoryCard`）统一 `rounded-md`。
 - 时刻详情照片及翻面遮罩：手机端 `rounded-2xl`，`sm:` 起 `rounded-md`。
 - 时刻详情照片右下角翻转按钮为 `bg-black/85` 圆形图标，悬停时展开为带文字的胶囊；移动端拍摄设备与 AI 说明合并为单个按钮，图标按是否 AI 优化在 `camera-fill` / `camera-ai-fill` 间切换，沿用初始透明按钮样式（`neutral-500` / `neutral-400`，hover 底色 `neutral-200` / `neutral-800`，40px 触控区、图标 18px），点击以纯 CSS tooltip 显示说明。
@@ -187,6 +193,7 @@ Root（html 元信息）
 
 1. **favicon 构造**：1024×1024 圆形，135° 渐变（浅 → 深），无描边。
 2. **UI 图标**：`astro-icon` + Remix Icon（`ri:` 前缀），导航图标使用闭合 / 打开双态 fill 图标（如 `ri:book-fill` / `ri:book-open-fill`）。
+3. **本地图标**：导航抽屉触发按钮与抽屉内的站点 / 应用 / 开往 SVG 图标通过 `ui/Svg.astro` 内联进 HTML，不产生额外图片请求；朋友头像预先压缩为 `126 × 126`（适配 3x 屏幕的 42px 显示），并使用固定尺寸、`loading="eager"` + `fetchpriority="low"` 提前缓存，打开抽屉时无布局跳动。
 
 ---
 

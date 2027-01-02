@@ -1,13 +1,161 @@
 ---
-import NoticePage from '@components/layout/NoticePage.astro'
+import ContributionGraph from '@components/app/dev/ContributionGraph.astro'
+import Root from '@components/layout/Root.astro'
+import NavBar from '@components/layout/nav/NavBar.astro'
+import NavDrawer from '@components/layout/nav/NavDrawer.astro'
+import NavMenu from '@components/layout/nav/NavMenu.astro'
+import Link from '@components/ui/Link.astro'
 import { sites } from '@libs/configs'
+import dayjs from '@libs/dayjs'
+import { getContributions, getLatestCommit } from '@libs/github'
+import { Icon } from 'astro-icon/components'
+
+export const prerender = false
 
 const site = sites.dev
+const [calendar, commit] = await Promise.all([
+  getContributions(site.github),
+  getLatestCommit(site.github),
+])
+const commitTime = commit ? dayjs(commit.date).fromNow() : ''
 ---
 
-<NoticePage
-  {...site}
-  title={site.name}
-  code="Todo"
-  warning={[`「${site.name}」正在开发中`, 'This page is under development']}
-/>
+<Root
+  name={site.name}
+  description={site.description}
+  color={site.color}
+  favicon={site.favicon}
+  locked
+>
+  <div
+    class:list={[
+      'relative z-10',
+      'w-full h-dvh overflow-hidden',
+      'grid grid-cols-1 sm:grid-cols-[4.5rem_1fr_4.5rem]',
+      'grid-rows-[auto_1fr] sm:grid-rows-[1fr]',
+      'bg-neutral-100 dark:bg-neutral-900',
+    ]}
+  >
+    <ContributionGraph calendar={calendar} />
+    <NavBar image={site.favicon} links={false}>
+      <NavDrawer
+        label="站点导航"
+        id="site-navigation"
+        class:list={['w-72 max-w-[85vw] h-screen max-h-dvh']}
+      >
+        <NavMenu />
+      </NavDrawer>
+    </NavBar>
+    <main
+      id="main"
+      tabindex="-1"
+      class:list={[
+        'relative z-10',
+        'w-full min-w-0 h-full min-h-0 overflow-hidden',
+        'flex flex-col items-center',
+        'px-4 sm:px-0 sm:pt-8',
+        'sm:col-start-2 sm:row-start-1',
+      ]}
+    >
+      <header
+        class:list={[
+          'w-full max-w-2xl min-h-[calc(34dvh-4rem)] sm:min-h-[calc(40dvh-2rem)]',
+          'flex flex-col justify-center',
+        ]}
+      >
+        <div
+          class:list={[
+            'flex flex-col items-center gap-1',
+            'opacity-0 animate-fade-in [animation-delay:120ms]',
+            'motion-reduce:animate-none motion-reduce:opacity-100',
+          ]}
+        >
+          <p
+            class:list={[
+              'm-0 flex flex-wrap items-center justify-center gap-x-1',
+              'text-lg sm:text-2xl font-bold leading-normal',
+            ]}
+          >
+            <span>过去一年，在</span>
+            <Link
+              href={`https://github.com/${site.github}`}
+              variant="inherit"
+              rounded
+              class:list={[
+                'inline-flex shrink-0 items-center justify-center',
+                'p-1',
+                'hover:bg-neutral-100 dark:hover:bg-neutral-800',
+              ]}
+            >
+              <Icon
+                aria-hidden="true"
+                name="ri:github-fill"
+                class:list={['size-6 sm:size-8']}
+              />
+              <span class:list={['sr-only']}>GitHub</span>
+            </Link>
+            <span>
+              {calendar ? `上有 ${calendar.total} 次提交` : '上的提交记录'}
+            </span>
+          </p>
+          {commit && (
+            <div
+              class:list={[
+                'flex max-w-full flex-wrap items-center justify-center',
+                'text-neutral-600 dark:text-neutral-400',
+              ]}
+            >
+              <p
+                class:list={[
+                  'm-0 flex flex-wrap items-center justify-center gap-x-1',
+                  'text-base leading-normal',
+                ]}
+              >
+                <span>最近一次提交是</span>
+                <span class:list={['whitespace-nowrap']}>{commitTime}</span>
+                <Link
+                  href={commit.repoUrl}
+                  variant="inherit"
+                  rounded
+                  class:list={[
+                    'inline-flex items-center gap-1 whitespace-nowrap',
+                    'px-2 py-1.75 text-base leading-none',
+                    'hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                  ]}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    name="ri:git-repository-line"
+                    class:list={['size-4 shrink-0']}
+                  />
+                  {commit.repo}
+                </Link>
+                <span>仓库中的</span>
+                <Link
+                  href={commit.commitUrl}
+                  variant="inherit"
+                  rounded
+                  title={commit.message}
+                  class:list={[
+                    'flex max-w-56 items-center justify-center gap-1',
+                    'px-2 py-1.75 text-center text-base leading-none',
+                    'hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                  ]}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    name="ri:git-commit-line"
+                    class:list={['size-4 shrink-0']}
+                  />
+                  <span class:list={['min-w-0 truncate']}>
+                    {commit.message}
+                  </span>
+                </Link>
+              </p>
+            </div>
+          )}
+        </div>
+      </header>
+    </main>
+  </div>
+</Root>

@@ -10,6 +10,7 @@ export const sites = {
     description: '这里有一些做过的开源项目。',
     color: '#03A9F4',
     favicon: '/dev/favicon.svg',
+    github: 'Lifeni',
   },
   lab: {
     name: '时间之外',

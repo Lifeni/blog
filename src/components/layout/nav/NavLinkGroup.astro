@@ -1,6 +1,7 @@
 ---
 import Link from '@components/ui/Link.astro'
 import Spacer from '@components/ui/Spacer.astro'
+import Svg from '@components/ui/Svg.astro'
 import { Icon } from 'astro-icon/components'
 
 interface Props {
@@ -60,7 +61,7 @@ const mediaClass = [
         aria-hidden="true"
         name="ri:arrow-left-s-line"
         class:list={[
-          'w-4 h-4',
+          'size-4',
           'transform rotate-0 group-open:-rotate-90',
           'transition-transform',
         ]}
@@ -70,7 +71,7 @@ const mediaClass = [
   <ul
     class:list={[
       'w-full',
-      'mt-3 mx-0 mb-0 p-0',
+      'mt-2 mx-0 mb-0 p-0',
       'grid grid-cols-4',
       'list-none',
     ]}
@@ -98,21 +99,38 @@ const mediaClass = [
             ]}
           >
             {item.avatar ? (
-              <img
-                src={item.avatar}
-                alt=""
-                loading="lazy"
-                class:list={[
-                  'w-full h-auto',
-                  'text-sm',
-                  'bg-neutral-100 dark:bg-neutral-900',
-                  ...mediaClass,
-                ]}
-              />
+              item.avatar.endsWith('.svg') ? (
+                <span
+                  class:list={[
+                    'size-10.5',
+                    'flex items-center justify-center',
+                    'bg-neutral-100 dark:bg-neutral-900',
+                    ...mediaClass,
+                  ]}
+                >
+                  <Svg src={item.avatar} class:list={['size-full']} />
+                </span>
+              ) : (
+                <img
+                  src={item.avatar}
+                  alt=""
+                  width="42"
+                  height="42"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                  class:list={[
+                    'size-10.5 object-cover',
+                    'text-sm',
+                    'bg-neutral-100 dark:bg-neutral-900',
+                    ...mediaClass,
+                  ]}
+                />
+              )
             ) : (
               <span
                 class:list={[
-                  'w-10.5 h-10.5',
+                  'size-10.5',
                   'flex items-center justify-center',
                   'bg-neutral-100 dark:bg-neutral-800',
                   ...mediaClass,
@@ -121,7 +139,7 @@ const mediaClass = [
                 <Icon
                   aria-hidden="true"
                   name={item.icon ?? ''}
-                  class:list={['w-6 h-6']}
+                  class:list={['size-6']}
                 />
               </span>
             )}

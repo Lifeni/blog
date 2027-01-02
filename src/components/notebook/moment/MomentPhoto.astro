@@ -30,12 +30,12 @@ const isLandscape = path.width > path.height
 const created = dayjs(date)
 const placeholder = await getImagePlaceholder(path)
 const placeholderClass = placeholder
-  ? ['[background-image:var(--placeholder)]', 'bg-cover bg-center bg-no-repeat']
+  ? ['bg-(image:--placeholder)', 'bg-cover bg-center bg-no-repeat']
   : []
 
 const metaTriggerClass = [
   'inline-flex items-center justify-center shrink-0',
-  'w-10 h-10 rounded-full',
+  'size-10 rounded-full',
   'border-none bg-transparent',
   'text-neutral-500 dark:text-neutral-400',
   'hover:bg-neutral-200 dark:hover:bg-neutral-800',
@@ -150,7 +150,7 @@ const sizes = isLandscape
             <Icon
               aria-hidden="true"
               name="ri:loop-right-line"
-              class:list={['w-4 h-4 shrink-0']}
+              class:list={['size-4 shrink-0']}
             />
             <span
               aria-hidden="true"
@@ -198,7 +198,7 @@ const sizes = isLandscape
               <Icon
                 aria-hidden="true"
                 name={metaIcon}
-                class:list={['w-4.5 h-4.5']}
+                class:list={['size-4.5']}
               />
               <span class:list={['sr-only']}>{metaLabel}</span>
             </button>

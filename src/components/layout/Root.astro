@@ -12,9 +12,10 @@ interface Props {
   color: string
   favicon: string
   image?: string
+  locked?: boolean
 }
 
-const { name, description, color, favicon, image } = Astro.props
+const { name, description, color, favicon, image, locked = false } = Astro.props
 
 const shareImage = image ?? new URL('/icons/icon-512x512.png', Astro.site).href
 const twitterCard = image ? 'summary_large_image' : 'summary'
@@ -27,7 +28,9 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
     'bg-neutral-100 dark:bg-neutral-900',
     'font-sans text-neutral-950 dark:text-neutral-100',
     'tabular-nums',
-    'overflow-x-hidden overflow-y-auto scroll-smooth scroll-p-8',
+    locked
+      ? 'h-dvh overflow-hidden overscroll-none'
+      : 'overflow-x-hidden overflow-y-auto scroll-smooth scroll-p-8',
   ]}
 >
   <head>
@@ -76,7 +79,7 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
   <body
     class:list={[
       'relative',
-      'min-h-screen',
+      locked ? 'h-dvh min-h-0 overflow-hidden' : 'min-h-dvh',
       'flex flex-col',
       'bg-neutral-100 dark:bg-neutral-900',
     ]}

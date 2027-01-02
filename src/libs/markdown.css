@@ -112,17 +112,17 @@
 
   [data-markdown] :where(iframe) {
     @apply border-0 my-6;
-    @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
+    @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-[22px] sm:rounded-2xl;
   }
 
   [data-markdown] :where([data-image]) {
-    @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
+    @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-[22px] sm:rounded-2xl;
   }
 
   [data-markdown] :where(iframe):last-child,
   [data-markdown] :where(p):last-child,
   [data-markdown] :where([data-image]):last-child {
-    @apply mb-0;
+    @apply mb-0.5 sm:mb-0;
   }
 
   [data-markdown] :where(details) {

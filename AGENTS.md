@@ -321,7 +321,8 @@ moments
 src/
 ├── assets/          # 静态资源（图片等）
 ├── components/
-│   ├── layout/      # 布局组件（Root / Footer / NoticePage）/ nav（NavBar / NavDrawer / NavLinkGroup）
+│   ├── app/         # 子站专用组件（dev / lab / server，如 dev/ContributionGraph）
+│   ├── layout/      # 布局组件（Root / Footer / NoticePage）/ nav（NavBar / NavDrawer / NavLinkGroup / NavMenu）
 │   ├── notebook/    # 博客业务组件（Layout / article / story / moment / widget）
 │   └── ui/          # 基础 UI 组件（Card / Divider / Image / Link / Spacer / Table / Tooltip）
 ├── content/         # MDX 内容（按年份 / 分类组织）
@@ -334,7 +335,8 @@ src/
 - 通用 / 无业务含义 → `ui/`
 - 页面骨架 / 导航 → `layout/`（导航相关放 `layout/nav/`）
 - 文章、时刻、专题相关 → `notebook/`（主布局 `notebook/Layout.astro` 保持原路径；`notebook/widget/` 放正文内嵌组件与抽屉内组件，如 `BilibiliPlayer` / `SearchBar` / `WeChatQRCode`）
-- 独立站点入口页（`/dev`、`/lab`、`/server`）→ `pages/` 下的 `dev.astro` / `lab.astro` / `server.astro` + `layout/NoticePage.astro`
+- 子站专用组件（`dev` / `lab` / `server`）→ 统一放 `app/`（按子站分目录，如 `app/dev/ContributionGraph`）
+- 独立站点入口页：`dev.astro` 为正式页面（`prerender = false`，由 Vercel ISR 刷新）；`/lab`、`/server` 施工中，使用 `pages/` 下的 `lab.astro` / `server.astro` + `layout/NoticePage.astro`
 
 ---
 

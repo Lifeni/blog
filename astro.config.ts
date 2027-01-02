@@ -18,5 +18,7 @@ export default defineConfig({
     shikiConfig: { theme: 'css-variables' },
   },
   redirects,
-  adapter: vercel(),
+  adapter: vercel({
+    isr: { expiration: 60 * 10 },
+  }),
 })

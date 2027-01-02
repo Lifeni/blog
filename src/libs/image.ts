@@ -3,6 +3,8 @@ import type { ImageMetadata } from 'astro'
 
 export const cardWidths = [320, 400, 512, 640, 750, 828, 1080, 1280, 1668, 2048]
 
+export const coverScale = 1.17
+
 const placeholderCache = new Map<string, Promise<string | undefined>>()
 
 const createPlaceholder = async (

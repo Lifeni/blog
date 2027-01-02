@@ -3,10 +3,8 @@ import Footer from '@components/layout/Footer.astro'
 import Root from '@components/layout/Root.astro'
 import NavBar from '@components/layout/nav/NavBar.astro'
 import NavDrawer from '@components/layout/nav/NavDrawer.astro'
-import NavLinkGroup from '@components/layout/nav/NavLinkGroup.astro'
-import SearchBar from '@components/notebook/widget/SearchBar.astro'
-import WeChatQRCode from '@components/notebook/widget/WeChatQRCode.astro'
-import { apps, sites } from '@libs/configs'
+import NavMenu from '@components/layout/nav/NavMenu.astro'
+import { sites } from '@libs/configs'
 
 interface Props {
   name?: string
@@ -55,19 +53,7 @@ const site = sites.main
         id="site-navigation"
         class:list={['w-72 max-w-[85vw] h-screen max-h-dvh']}
       >
-        <div
-          class:list={[
-            'min-h-full shrink-0',
-            'flex flex-col gap-4',
-            'px-4 py-4',
-          ]}
-        >
-          <SearchBar />
-          {apps.map(group => (
-            <NavLinkGroup name={group.name} items={group.items} />
-          ))}
-          <WeChatQRCode class:list={['mt-auto']} />
-        </div>
+        <NavMenu />
       </NavDrawer>
     </NavBar>
     <main

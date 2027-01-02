@@ -1,4 +1,5 @@
 ---
+import Svg from '@components/ui/Svg.astro'
 import Tooltip from '@components/ui/Tooltip.astro'
 import { pages, up } from '@libs/configs'
 import { linkProps } from '@libs/utils'
@@ -6,6 +7,7 @@ import { Icon } from 'astro-icon/components'
 
 interface Props {
   image?: string
+  links?: boolean
   position?: 'left' | 'right'
   class?: string
 }
@@ -19,7 +21,9 @@ interface NavItem {
   props: Record<string, string | undefined>
 }
 
-const { image, position = 'left', class: className } = Astro.props
+const { image, links = true, position = 'left', class: className } = Astro.props
+
+const drawer = Astro.slots.has('default')
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/'
 const currentPage = currentPath === '/' ? '/articles' : currentPath
@@ -64,6 +68,17 @@ const tooltipClass = (
       ]
 ).join(' ')
 
+const drawerItem: NavItem = {
+  name: '导航',
+  image,
+  class: ['sm:mt-auto'],
+  props: {
+    type: 'button',
+    popovertarget: 'site-navigation',
+    'aria-controls': 'site-navigation',
+  },
+}
+
 const items: NavItem[] =
   position === 'right'
     ? [
@@ -77,30 +92,23 @@ const items: NavItem[] =
         },
       ]
     : [
-        {
-          name: '导航',
-          image,
-          class: ['sm:mt-auto'],
-          props: {
-            type: 'button',
-            popovertarget: 'site-navigation',
-            'aria-controls': 'site-navigation',
-          },
-        },
-        ...pages.map((page, index) => {
-          const active = isActive(page.id)
-          return {
-            name: page.name,
-            icon: active ? page.icon[1] : page.icon[0],
-            active,
-            class: index === 0 ? ['ml-auto sm:ml-0'] : [],
-            props: {
-              href: page.href,
-              ...linkProps(page.href),
-              'aria-current': current(page.href, page.id),
-            },
-          }
-        }),
+        ...(drawer ? [drawerItem] : []),
+        ...(links
+          ? pages.map((page, index) => {
+              const active = isActive(page.id)
+              return {
+                name: page.name,
+                icon: active ? page.icon[1] : page.icon[0],
+                active,
+                class: index === 0 ? ['ml-auto sm:ml-0'] : [],
+                props: {
+                  href: page.href,
+                  ...linkProps(page.href),
+                  'aria-current': current(page.href, page.id),
+                },
+              }
+            })
+          : []),
       ]
 ---
 
@@ -113,7 +121,7 @@ const items: NavItem[] =
           'relative sm:sticky sm:top-0',
           'sm:col-start-1 sm:row-start-1',
           'w-screen h-auto sm:w-full sm:h-screen',
-          'px-6 py-3 sm:px-3 sm:py-6',
+          'px-5 py-4 sm:px-3 sm:py-6',
           'flex flex-row sm:flex-col',
           'items-center justify-between sm:justify-end',
         ]
@@ -141,17 +149,23 @@ const items: NavItem[] =
         ]}
       >
         {item.image ? (
-          <img
-            aria-hidden="true"
-            src={item.image}
-            alt=""
-            class:list={['w-5 h-5']}
-          />
+          item.image.endsWith('.svg') ? (
+            <Svg src={item.image} class:list={['size-5']} />
+          ) : (
+            <img
+              aria-hidden="true"
+              src={item.image}
+              alt=""
+              width="20"
+              height="20"
+              class:list={['size-5']}
+            />
+          )
         ) : (
           <Icon
             aria-hidden="true"
             name={item.icon ?? ''}
-            class:list={['w-5 h-5']}
+            class:list={['size-5']}
           />
         )}
         <span

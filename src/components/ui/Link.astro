@@ -3,7 +3,7 @@ import { linkProps } from '@libs/utils'
 
 interface Props {
   href: string
-  variant?: 'blue' | 'neutral'
+  variant?: 'blue' | 'neutral' | 'inherit'
   rounded?: boolean
   title?: string
   class?: string
@@ -28,6 +28,7 @@ const variantClass = {
     'dark:text-neutral-400 dark:hover:text-neutral-300',
     'no-underline',
   ],
+  inherit: ['text-current', 'no-underline'],
 }
 ---
 
