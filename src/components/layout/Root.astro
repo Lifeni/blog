@@ -73,8 +73,6 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
       })
     </script>
     <ClientRouter />
-    <Analytics />
-    <SpeedInsights />
   </head>
   <body
     class:list={[
@@ -86,6 +84,8 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
   >
     <a id="up" class="sr-only"></a>
     <slot />
+    <Analytics />
+    <SpeedInsights />
   </body>
 </html>
 
