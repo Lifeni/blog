@@ -13,7 +13,7 @@
 4. **中文排版优先**：正文两端对齐、行高宽松、日期 `YYYY 年 MM 月 DD 日`、数字 `tabular-nums`。
 5. **动效轻微**：淡入、悬浮阴影与抽屉滑入，不做弹跳。
 6. **系统深色**：暗色模式跟随 `prefers-color-scheme`，不提供手动切换。
-7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；脚本仅保留图片加载状态切换、图片放大与 Astro `ClientRouter`（路由过渡）。
+7. **少 JS**：交互尽量用 CSS 实现（Popover API、checkbox 等）；脚本仅保留图片加载状态切换、图片放大、访问统计（Vercel Analytics / Speed Insights）与 Astro `ClientRouter`（路由过渡）。
 
 ---
 
@@ -175,7 +175,7 @@ Root（html 元信息）
 | `rounded-lg`   | 代码块、视频、搜索框、二维码                                                                                       |
 | `rounded-md`   | 行内代码、提示条、卡片封面图、抽屉宫格悬停底、跳转链                                                               |
 
-- 卡片封面统一由 `ui/Image.astro` 的 `variant="cover"` 渲染（懒加载、`full-width`、渐显），尺寸与圆角由调用方传入。
+- 卡片封面统一由 `ui/Image.astro` 的 `variant="cover"` 渲染（懒加载、`full-width`、渐显），尺寸与圆角由调用方传入。`ArticleCard` / `StoryCard` / `MomentCard` 传入 `cardWidths`（`320 / 400 / 512 / 640 / 750 / 828 / 1080 / 1280 / 1668 / 2048`），让窄卡片也能命中 `320w–512w` 小图，避免一律下载 `640w` 起的大图；`Image` 的 `widths` 会自动过滤超过原图宽度的档位。
 - 卡片内封面图（`ArticleCard` / `StoryCard`）统一 `rounded-md`。
 - 时刻详情照片及翻面遮罩：手机端 `rounded-2xl`，`sm:` 起 `rounded-md`。
 - 时刻详情照片右下角翻转按钮为 `bg-black/85` 圆形图标，悬停时展开为带文字的胶囊；移动端拍摄设备与 AI 说明合并为单个按钮，图标按是否 AI 优化在 `camera-fill` / `camera-ai-fill` 间切换，沿用初始透明按钮样式（`neutral-500` / `neutral-400`，hover 底色 `neutral-200` / `neutral-800`，40px 触控区、图标 18px），点击以纯 CSS tooltip 显示说明。

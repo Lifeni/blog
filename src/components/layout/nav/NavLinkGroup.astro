@@ -3,16 +3,16 @@ import Link from '@components/ui/Link.astro'
 import Spacer from '@components/ui/Spacer.astro'
 import { Icon } from 'astro-icon/components'
 
-type NavLinkItem = {
+interface Props {
+  name: string
+  items: NavLinkItem[]
+}
+
+interface NavLinkItem {
   name: string
   href: string
   avatar?: string
   icon?: string
-}
-
-interface Props {
-  name: string
-  items: NavLinkItem[]
 }
 
 const { name, items } = Astro.props

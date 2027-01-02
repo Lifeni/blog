@@ -3,6 +3,7 @@ import Card from '@components/ui/Card.astro'
 import Image from '@components/ui/Image.astro'
 import Spacer from '@components/ui/Spacer.astro'
 import dayjs from '@libs/dayjs'
+import { cardWidths } from '@libs/image'
 import { getArticleHref } from '@libs/utils'
 import { Icon } from 'astro-icon/components'
 import type { Article } from '@src/content'
@@ -33,6 +34,7 @@ const sizes = compact
       alt={article.cover.description}
       variant="cover"
       sizes={sizes}
+      widths={cardWidths}
       priority={priority}
       class:list={[
         'bg-neutral-200 dark:bg-neutral-900',

@@ -12,9 +12,8 @@ interface Props {
 
 interface NavItem {
   name: string
-  href?: string
-  icon?: string
   image?: string
+  icon?: string
   active?: boolean
   class?: string[]
   props: Record<string, string | undefined>
@@ -25,7 +24,7 @@ const { image, position = 'left', class: className } = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/'
 const currentPage = currentPath === '/' ? '/articles' : currentPath
 
-const isActive = (id?: string) =>
+const isActive = (id?: string): boolean =>
   id ? currentPage === `/${id}` || currentPage.startsWith(`/${id}/`) : false
 
 const current = (href: string, id?: string): 'page' | 'true' | undefined => {
@@ -45,7 +44,7 @@ const itemClass = [
   'transition-all',
 ]
 
-const toneClass = (active?: boolean) =>
+const toneClass = (active?: boolean): string[] =>
   active
     ? ['text-neutral-950 dark:text-neutral-100']
     : [
@@ -70,7 +69,6 @@ const items: NavItem[] =
     ? [
         {
           name: up.name,
-          href: up.href,
           icon: up.icon,
           props: {
             href: up.href,
@@ -93,7 +91,6 @@ const items: NavItem[] =
           const active = isActive(page.id)
           return {
             name: page.name,
-            href: page.href,
             icon: active ? page.icon[1] : page.icon[0],
             active,
             class: index === 0 ? ['ml-auto sm:ml-0'] : [],
@@ -133,7 +130,7 @@ const items: NavItem[] =
   ]}
 >
   {items.map(item => {
-    const Element = item.href ? 'a' : 'button'
+    const Element = item.props.href ? 'a' : 'button'
     return (
       <Element
         {...item.props}

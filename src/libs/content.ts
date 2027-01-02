@@ -7,23 +7,14 @@ const isVisible = (draft?: boolean): boolean => import.meta.env.DEV || !draft
 const isArchived = (entry: CollectionEntry<'文章'>): boolean =>
   entry.id.startsWith('存档/')
 
-export const getArticleEntries = async (): Promise<
-  CollectionEntry<'文章'>[]
-> => {
-  const articles = await getCollection('文章')
-  return articles.filter(
-    entry => !isArchived(entry) && isVisible(entry.data.draft),
-  )
-}
+const getVisibleArticleEntries = async (): Promise<CollectionEntry<'文章'>[]> =>
+  (await getCollection('文章')).filter(({ data }) => isVisible(data.draft))
 
-export const getArchiveEntries = async (): Promise<
-  CollectionEntry<'文章'>[]
-> => {
-  const archives = await getCollection('文章')
-  return archives.filter(
-    entry => isArchived(entry) && isVisible(entry.data.draft),
-  )
-}
+export const getArticleEntries = async (): Promise<CollectionEntry<'文章'>[]> =>
+  (await getVisibleArticleEntries()).filter(entry => !isArchived(entry))
+
+export const getArchiveEntries = async (): Promise<CollectionEntry<'文章'>[]> =>
+  (await getVisibleArticleEntries()).filter(entry => isArchived(entry))
 
 export const getStoryEntries = async (): Promise<CollectionEntry<'专题'>[]> => {
   const stories = await getCollection('专题')
@@ -46,8 +37,7 @@ export const getHomeArticles = async (): Promise<Article[]> => {
 }
 
 export const getTimelineArticles = async (): Promise<Article[]> =>
-  (await getCollection('文章'))
-    .filter(({ data }) => isVisible(data.draft))
+  (await getVisibleArticleEntries())
     .map(entry => ({ ...entry.data, archived: isArchived(entry) }))
     .sort((a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix())
 
@@ -64,9 +54,7 @@ export const getMoments = async (): Promise<Moment[]> =>
 export const getStoryArticlesMap = async (
   stories: Story[],
 ): Promise<Map<string, Article[]>> => {
-  const articles = (await getCollection('文章')).filter(({ data }) =>
-    isVisible(data.draft),
-  )
+  const articles = await getVisibleArticleEntries()
   return new Map(
     stories.map(story => [
       story.id,
@@ -94,19 +82,18 @@ export const groupArticlesByYear = (
   year: number
   articles: Article[]
 }[] => {
-  const groups: Record<number, Article[]> = {}
-
-  articles.forEach(article => {
-    const year = article.date.created.getFullYear()
-    if (!groups[year]) {
-      groups[year] = []
-    }
-    groups[year].push(article)
-  })
+  const groups = articles.reduce<Record<number, Article[]>>(
+    (groups, article) => {
+      const year = article.date.created.getFullYear()
+      groups[year] = [...(groups[year] ?? []), article]
+      return groups
+    },
+    {},
+  )
 
   return Object.entries(groups)
     .map(([year, articles]) => ({
-      year: parseInt(year),
+      year: Number(year),
       articles: articles.sort(
         (a, b) => dayjs(b.date.created).unix() - dayjs(a.date.created).unix(),
       ),

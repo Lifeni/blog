@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+Sitemap: https://lifeni.life/sitemap-index.xml

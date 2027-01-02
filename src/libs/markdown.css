@@ -112,13 +112,10 @@
 
   [data-markdown] :where(iframe) {
     @apply border-0 my-6;
-  }
-
-  [data-markdown] :where([data-image]) {
     @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
   }
 
-  [data-markdown] :where(iframe) {
+  [data-markdown] :where([data-image]) {
     @apply block w-[calc(100%+2rem)] max-w-none -mx-4 rounded-2xl sm:rounded-xl;
   }
 

@@ -4,7 +4,7 @@ import StoryCard from '@components/notebook/story/StoryCard.astro'
 import { getStories, getStoryArticlesMap } from '@libs/content'
 
 const allStories = await getStories()
-const storyArticles = await getStoryArticlesMap(allStories)
+const storyArticlesMap = await getStoryArticlesMap(allStories)
 ---
 
 <Layout name="专题">
@@ -22,7 +22,7 @@ const storyArticles = await getStoryArticlesMap(allStories)
       <li class:list={['w-full', 'list-none']}>
         <StoryCard
           story={story}
-          articles={storyArticles.get(story.id) ?? []}
+          articles={storyArticlesMap.get(story.id) ?? []}
           priority={index < 2}
         />
       </li>

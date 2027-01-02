@@ -32,7 +32,7 @@ const isStory = variant === 'story'
 const created = dayjs(date.created)
 const updated = dayjs(date.updated)
 
-const empty = !(body ?? '')
+const isEmpty = !(body ?? '')
   .replace(/^(import|export)\b.*$/gm, '')
   .replace(/^#{1,6}\s+.*$/gm, '')
   .trim()
@@ -128,7 +128,7 @@ const markdownReset = {
 
   <div class:list={['min-w-0 flex flex-col']}>
     <div data-markdown>
-      {empty ? (
+      {isEmpty ? (
         <span class:list={['sr-only']}>暂无内容</span>
       ) : (
         <Content components={markdownReset} />

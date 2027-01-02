@@ -14,9 +14,9 @@ import { links } from '@libs/configs'
     'px-5 pt-4 pb-5 sm:px-3.5 sm:py-3',
   ]}
 >
-  {links.map(section => (
+  {links.map(group => (
     <section class:list={['flex items-center flex-wrap']}>
-      {section.map(link => (
+      {group.map(link => (
         <Link
           href={link.href}
           variant="neutral"

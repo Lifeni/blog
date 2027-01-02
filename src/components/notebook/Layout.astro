@@ -63,8 +63,8 @@ const site = sites.main
           ]}
         >
           <SearchBar />
-          {apps.map(link => (
-            <NavLinkGroup name={link.name} items={link.items} />
+          {apps.map(group => (
+            <NavLinkGroup name={group.name} items={group.items} />
           ))}
           <WeChatQRCode class:list={['mt-auto']} />
         </div>

@@ -1,6 +1,7 @@
 ---
 import Card from '@components/ui/Card.astro'
 import Image from '@components/ui/Image.astro'
+import { cardWidths } from '@libs/image'
 import type { ImageMetadata } from 'astro'
 
 interface Props {
@@ -28,7 +29,7 @@ const {
 const label = [name, date].filter(Boolean).join('，')
 const sizes =
   customSizes ??
-  '(min-width: 2064px) 468px, (min-width: 1280px) calc((100vw - 12rem) / 4), (min-width: 1024px) calc((100vw - 11rem) / 3), calc(50vw - 1.5rem)'
+  '(min-width: 2064px) 468px, (min-width: 1280px) calc((100vw - 12rem) / 4), (min-width: 1024px) calc((100vw - 11rem) / 3), (min-width: 640px) calc(50vw - 5.5rem), calc(50vw - 1.5rem)'
 ---
 
 <Card
@@ -40,6 +41,7 @@ const sizes =
     src={cover}
     variant="cover"
     sizes={sizes}
+    widths={cardWidths}
     priority={priority}
     ratio
     class:list={[

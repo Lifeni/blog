@@ -8,6 +8,7 @@ interface Props {
   alt?: string
   variant?: 'content' | 'cover'
   sizes?: string
+  widths?: number[]
   priority?: boolean
   ratio?: boolean
   class?: string
@@ -18,11 +19,13 @@ const {
   alt = '',
   variant = 'content',
   sizes,
+  widths,
   priority = false,
   ratio = false,
   class: className,
 } = Astro.props
 
+const resolvedWidths = widths?.filter(width => width <= src.width)
 const placeholder = await getImagePlaceholder(src)
 
 const placeholderClass = placeholder
@@ -78,6 +81,7 @@ const defaultSizes = {
     title={alt || undefined}
     layout="full-width"
     sizes={sizes ?? defaultSizes[variant]}
+    widths={resolvedWidths?.length ? resolvedWidths : undefined}
     priority={priority}
     quality={70}
     data-fade

@@ -6,8 +6,11 @@ const message = `
 
 `
 
-export const GET = () => {
+export const GET = (): Response => {
   return new Response(message, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
+    },
   })
 }
