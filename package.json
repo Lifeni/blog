@@ -13,6 +13,12 @@
   },
   "type": "module",
   "license": "MIT",
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.5.0"
+    }
+  },
   "scripts": {
     "build": "bunx --bun astro build",
     "dev": "bunx --bun astro dev",
@@ -42,6 +48,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "^0.35.6",
+    "turbo": "^2.11.19",
     "typescript": "^6.0.3"
   }
 }
