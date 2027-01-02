@@ -23,7 +23,6 @@ const mediaClass = [
   'shadow-lg hover:shadow-xl',
   'rounded-full',
   'transition-shadow',
-  'animate-fade-in',
 ]
 ---
 
@@ -96,6 +95,7 @@ const mediaClass = [
               'px-1.75 py-1.5',
               'flex flex-col',
               'rounded-full',
+              'animate-fade-in',
             ]}
           >
             {item.avatar ? (
@@ -111,21 +111,26 @@ const mediaClass = [
                   <Svg src={item.avatar} class:list={['size-full']} />
                 </span>
               ) : (
-                <img
-                  src={item.avatar}
-                  alt=""
-                  width="42"
-                  height="42"
-                  loading="eager"
-                  fetchpriority="low"
-                  decoding="async"
+                <span
                   class:list={[
-                    'size-10.5 object-cover',
-                    'text-sm',
+                    'size-10.5 overflow-hidden',
                     'bg-neutral-100 dark:bg-neutral-900',
                     ...mediaClass,
                   ]}
-                />
+                  data-reveal
+                >
+                  <img
+                    src={item.avatar}
+                    alt=""
+                    width="42"
+                    height="42"
+                    loading="eager"
+                    fetchpriority="low"
+                    decoding="async"
+                    data-fade
+                    class:list={['block size-full object-cover']}
+                  />
+                </span>
               )
             ) : (
               <span

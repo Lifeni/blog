@@ -23,6 +23,22 @@ html.js [data-image][data-loaded] {
   background-image: none;
 }
 
+[data-reveal] {
+  transition: box-shadow 0.35s ease-in-out;
+}
+
+[data-reveal] img {
+  transition: opacity 0.35s ease-in-out;
+}
+
+html.js [data-reveal]:not([data-loaded]) {
+  box-shadow: 0 0 #0000;
+}
+
+html.js [data-reveal]:not([data-loaded]) img {
+  opacity: 0;
+}
+
 :root {
   --astro-code-foreground: var(--color-neutral-700);
   --astro-code-background: var(--color-neutral-100);

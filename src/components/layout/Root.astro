@@ -63,7 +63,9 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
             target instanceof HTMLImageElement &&
             target.hasAttribute('data-fade')
           ) {
-            target.closest('[data-image]')?.setAttribute('data-loaded', '')
+            target
+              .closest('[data-image], [data-reveal]')
+              ?.setAttribute('data-loaded', '')
           }
         },
         true,
@@ -71,6 +73,77 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
       document.addEventListener('astro:page-load', () => {
         document.documentElement.classList.add('js')
       })
+      let loadingTimer
+      let loadingFrame
+      let loading = false
+      let loadingVisible = false
+      const getLoadingBar = () => document.getElementById('loading-bar')
+      const resetLoadingBar = bar => {
+        bar.style.transition = 'none'
+        bar.style.transform = 'scaleX(0)'
+        bar.style.opacity = '0'
+        if (bar.matches(':popover-open')) bar.hidePopover()
+      }
+      const syncLoadingColor = bar => {
+        const color = document
+          .querySelector('meta[name="theme-color"]')
+          ?.getAttribute('content')
+        if (color) bar.style.setProperty('--loading-color', color)
+      }
+      const startLoading = () => {
+        loading = true
+        loadingVisible = false
+        clearTimeout(loadingTimer)
+        cancelAnimationFrame(loadingFrame)
+        const bar = getLoadingBar()
+        if (bar) {
+          resetLoadingBar(bar)
+          syncLoadingColor(bar)
+        }
+        loadingTimer = setTimeout(() => {
+          if (!loading) return
+          const bar = getLoadingBar()
+          if (!bar) return
+          loadingVisible = true
+          bar.style.transition = 'none'
+          bar.style.transform = 'scaleX(0)'
+          bar.style.opacity = '1'
+          if (!bar.matches(':popover-open')) bar.showPopover()
+          loadingFrame = requestAnimationFrame(() => {
+            if (!loading) return
+            bar.style.transition = 'transform 8s cubic-bezier(0.1, 0.7, 0.2, 1)'
+            bar.style.transform = 'scaleX(0.8)'
+          })
+        }, 300)
+      }
+      const finishLoading = () => {
+        if (!loading) return
+        loading = false
+        clearTimeout(loadingTimer)
+        cancelAnimationFrame(loadingFrame)
+        const bar = getLoadingBar()
+        if (!bar) return
+        if (!loadingVisible) {
+          resetLoadingBar(bar)
+          syncLoadingColor(bar)
+          return
+        }
+        loadingVisible = false
+        if (!bar.matches(':popover-open')) bar.showPopover()
+        bar.style.transition = 'transform 0.15s ease-out'
+        bar.style.transform = 'scaleX(1)'
+        bar.style.opacity = '1'
+        loadingTimer = setTimeout(() => {
+          bar.style.transition = 'opacity 0.1s ease-out'
+          bar.style.opacity = '0'
+          loadingTimer = setTimeout(() => {
+            resetLoadingBar(bar)
+            syncLoadingColor(bar)
+          }, 100)
+        }, 150)
+      }
+      document.addEventListener('astro:before-preparation', startLoading)
+      document.addEventListener('astro:page-load', finishLoading)
     </script>
     <ClientRouter />
   </head>
@@ -82,6 +155,19 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
       'bg-neutral-100 dark:bg-neutral-900',
     ]}
   >
+    <div
+      id="loading-bar"
+      popover="manual"
+      transition:persist
+      aria-hidden="true"
+      style={`--loading-color: ${color}`}
+      class:list={[
+        'fixed inset-x-0 top-0 bottom-auto z-999 m-0 h-0.5 w-full',
+        'border-0 p-0',
+        'origin-left pointer-events-none',
+        'bg-(--loading-color)',
+      ]}
+    ></div>
     <a id="up" class="sr-only"></a>
     <slot />
     <Analytics />
@@ -153,5 +239,10 @@ const twitterCard = image ? 'summary_large_image' : 'summary'
         0 0 0 1px var(--color-neutral-950),
         var(--tw-shadow, 0 0 #0000);
     }
+  }
+
+  #loading-bar {
+    opacity: 0;
+    transform: scaleX(0);
   }
 </style>

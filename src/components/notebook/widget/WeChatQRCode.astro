@@ -9,19 +9,29 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<Image
-  src={WeChat}
-  alt="微信公众号"
-  loading="lazy"
-  layout="full-width"
+<span
   class:list={[
-    'block',
-    'w-full h-auto',
-    'text-sm text-neutral-100 dark:text-neutral-900 leading-12',
+    'relative block',
+    'overflow-hidden',
     'bg-neutral-100 dark:bg-neutral-900',
     'rounded-lg',
     'shadow-lg',
     'animate-fade-in',
     className,
   ]}
-/>
+  data-reveal
+>
+  <Image
+    src={WeChat}
+    alt="微信公众号"
+    loading="eager"
+    fetchpriority="low"
+    decoding="async"
+    layout="full-width"
+    data-fade
+    class:list={[
+      'block w-full h-auto',
+      'text-sm text-neutral-100 dark:text-neutral-900 leading-12',
+    ]}
+  />
+</span>

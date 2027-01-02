@@ -194,7 +194,7 @@ Root（html 元信息）
 
 1. **favicon 构造**：1024×1024 圆形，135° 渐变（浅 → 深），无描边。
 2. **UI 图标**：`astro-icon` + Remix Icon（`ri:` 前缀），导航图标使用闭合 / 打开双态 fill 图标（如 `ri:book-fill` / `ri:book-open-fill`）。
-3. **本地图标**：导航抽屉触发按钮与抽屉内的站点 / 应用 / 开往 SVG 图标通过 `ui/Svg.astro` 内联进 HTML，不产生额外图片请求；朋友头像预先压缩为 `126 × 126`（适配 3x 屏幕的 42px 显示），并使用固定尺寸、`loading="eager"` + `fetchpriority="low"` 提前缓存，打开抽屉时无布局跳动。
+3. **本地图标**：导航抽屉触发按钮与抽屉内的站点 / 应用 / 开往 SVG 图标通过 `ui/Svg.astro` 内联进 HTML，不产生额外图片请求；朋友头像预先压缩为 `126 × 126`（适配 3x 屏幕的 42px 显示），并使用固定尺寸、`loading="eager"` + `fetchpriority="low"` 提前缓存，打开抽屉时无布局跳动。朋友头像与微信二维码卡片在加载完成前显示 `neutral-100` / `neutral-900` 默认色块且不显示阴影，加载完成后图片与阴影渐显（`data-reveal` 复用全局图片 `load` 监听，不新增脚本）。
 
 ---
 
